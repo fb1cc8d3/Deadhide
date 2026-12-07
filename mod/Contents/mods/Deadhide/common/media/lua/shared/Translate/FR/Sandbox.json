@@ -1,5 +1,21 @@
 {
     "Sandbox_Deadhide": "Deadhide",
-    "Sandbox_Deadhide_Enabled": "Activer les exemples",
-    "Sandbox_Deadhide_Enabled_tooltip": "Active ou désactive les exemples du mod pour ce monde."
+    "Sandbox_Deadhide_Enabled": "Camouflage",
+    "Sandbox_Deadhide_Enabled_tooltip": "Non : le masque et le poncho en peau ne sont que des vêtements ; les zombies voient qui les porte comme n'importe qui.",
+    "Sandbox_Deadhide_NearTiles0": "Vu d'office à moins de (cases), niveau 0",
+    "Sandbox_Deadhide_NearTiles0_tooltip": "Plus près que cela, un zombie voit tout de suite un joueur camouflé, sans hésiter. Mimétisme niveau 0.",
+    "Sandbox_Deadhide_NearTiles10": "Vu d'office à moins de (cases), niveau 10",
+    "Sandbox_Deadhide_NearTiles10_tooltip": "La même distance au niveau 10 de Mimétisme ; entre les deux pour les niveaux intermédiaires.",
+    "Sandbox_Deadhide_Hesitation0": "Hésitation (secondes), niveau 0",
+    "Sandbox_Deadhide_Hesitation0_tooltip": "Combien de temps un zombie doit regarder un joueur camouflé avant de charger, au niveau 0 de Mimétisme. Divisé par deux avec seulement le masque ou seulement le poncho.",
+    "Sandbox_Deadhide_Hesitation10": "Hésitation (secondes), niveau 10",
+    "Sandbox_Deadhide_Hesitation10_tooltip": "La même chose au niveau 10 de Mimétisme.",
+    "Sandbox_Deadhide_ForgetPerSecond": "Vitesse d'oubli",
+    "Sandbox_Deadhide_ForgetPerSecond_tooltip": "Secondes de regard qu'un zombie oublie pour chaque seconde où il ne vous voit pas.",
+    "Sandbox_Deadhide_SneakFactor": "Accroupi",
+    "Sandbox_Deadhide_SneakFactor_tooltip": "Accroupi, le regard d'un zombie compte pour autant (0,6 : il lui faut plus longtemps pour vous démasquer).",
+    "Sandbox_Deadhide_WitnessSeconds": "Mémoire des témoins (secondes)",
+    "Sandbox_Deadhide_WitnessSeconds_tooltip": "Un zombie qui vous a vu courir, frapper ou tirer charge, et voit à travers votre peau pendant ce temps.",
+    "Sandbox_Deadhide_MimicryXP": "Multiplicateur d'XP de Mimétisme",
+    "Sandbox_Deadhide_MimicryXP_tooltip": "Utilisé quand le multiplicateur global d'XP est désactivé, comme ceux des compétences du jeu."
 }

@@ -1,5 +1,21 @@
 {
     "Sandbox_Deadhide": "Deadhide",
-    "Sandbox_Deadhide_Enabled": "Enable the examples",
-    "Sandbox_Deadhide_Enabled_tooltip": "Turn the example features of the mod on or off for this world."
+    "Sandbox_Deadhide_Enabled": "Camouflage",
+    "Sandbox_Deadhide_Enabled_tooltip": "Off: the hide mask and poncho are only clothes; zombies see their wearer as anyone else.",
+    "Sandbox_Deadhide_NearTiles0": "Seen at once within (tiles), level 0",
+    "Sandbox_Deadhide_NearTiles0_tooltip": "Closer than this, a zombie sees a camouflaged player at once, with no hesitation. Mimicry level 0.",
+    "Sandbox_Deadhide_NearTiles10": "Seen at once within (tiles), level 10",
+    "Sandbox_Deadhide_NearTiles10_tooltip": "The same distance at Mimicry level 10; levels in between are in between.",
+    "Sandbox_Deadhide_Hesitation0": "Hesitation (seconds), level 0",
+    "Sandbox_Deadhide_Hesitation0_tooltip": "How long a zombie must look at a camouflaged player before it charges, at Mimicry level 0. Halved with only the mask or only the poncho.",
+    "Sandbox_Deadhide_Hesitation10": "Hesitation (seconds), level 10",
+    "Sandbox_Deadhide_Hesitation10_tooltip": "The same at Mimicry level 10.",
+    "Sandbox_Deadhide_ForgetPerSecond": "Forgetting speed",
+    "Sandbox_Deadhide_ForgetPerSecond_tooltip": "Seconds of its look a zombie forgets for each second it does not see you.",
+    "Sandbox_Deadhide_SneakFactor": "Crouched",
+    "Sandbox_Deadhide_SneakFactor_tooltip": "When you are crouched, a zombie's look counts this much (0.6: it needs longer to make you out).",
+    "Sandbox_Deadhide_WitnessSeconds": "Witnesses remember (seconds)",
+    "Sandbox_Deadhide_WitnessSeconds_tooltip": "A zombie that saw you run, strike or shoot charges, and keeps seeing through your hide this long.",
+    "Sandbox_Deadhide_MimicryXP": "Mimicry XP multiplier",
+    "Sandbox_Deadhide_MimicryXP_tooltip": "Used when the global XP multiplier is off, like the game's own skill multipliers."
 }

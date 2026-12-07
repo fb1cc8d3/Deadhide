@@ -1,9 +1,51 @@
 VERSION = 1,
 
+/* Deadhide 0.0.1 (prototype): the camouflage. Defaults also in lua/shared/Deadhide_Shared.lua (DEFAULTS). */
 option Deadhide.Enabled
 {
-    type = boolean,
-    default = true,
-    page = Deadhide,
-    translation = Deadhide_Enabled,
+    type = boolean, default = true,
+    page = Deadhide, translation = Deadhide_Enabled,
+}
+option Deadhide.NearTiles0
+{
+    type = double, min = 0.0, max = 20.0, default = 3.0,
+    page = Deadhide, translation = Deadhide_NearTiles0,
+}
+option Deadhide.NearTiles10
+{
+    type = double, min = 0.0, max = 20.0, default = 1.2,
+    page = Deadhide, translation = Deadhide_NearTiles10,
+}
+option Deadhide.Hesitation0
+{
+    type = double, min = 0.0, max = 120.0, default = 0.5,
+    page = Deadhide, translation = Deadhide_Hesitation0,
+}
+option Deadhide.Hesitation10
+{
+    type = double, min = 0.0, max = 120.0, default = 6.0,
+    page = Deadhide, translation = Deadhide_Hesitation10,
+}
+option Deadhide.ForgetPerSecond
+{
+    type = double, min = 0.0, max = 10.0, default = 0.5,
+    page = Deadhide, translation = Deadhide_ForgetPerSecond,
+}
+option Deadhide.SneakFactor
+{
+    type = double, min = 0.0, max = 1.0, default = 0.6,
+    page = Deadhide, translation = Deadhide_SneakFactor,
+}
+option Deadhide.WitnessSeconds
+{
+    type = integer, min = 0, max = 3600, default = 120,
+    page = Deadhide, translation = Deadhide_WitnessSeconds,
+}
+/* The game reads "MultiplierConfig.<skill>" when "Use the global XP multiplier" is off (one multiplier per skill):
+   without it, every XP gain of the mod's skill throws a NullPointerException (IsoGameCharacter$XP.AddXP). Same bounds
+   and default as the game's own options. */
+option MultiplierConfig.Deadhide_Mimicry
+{
+    type = double, min = 0.0, max = 1000.0, default = 1.0,
+    page = Deadhide, translation = Deadhide_MimicryXP,
 }

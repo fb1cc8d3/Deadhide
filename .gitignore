@@ -8,3 +8,9 @@ desktop.ini
 .idea/
 .vscode/
 __pycache__/
+
+# Third-party tools (downloaded again when needed), builds, local editor config
+tools/
+dist/
+.emmyrc.json
+*.pyc

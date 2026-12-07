@@ -1,0 +1,49 @@
+/*
+    Deadhide 0.0.1 (prototype): the two pieces that make the camouflage, with the game's own models for now (the hide
+    mask and the tarp poncho); their own textures come later. Each piece gives half the camouflage:
+    Deadhide.PIECES in lua/shared/Deadhide_Shared.lua.
+*/
+module Deadhide
+{
+    imports
+    {
+        Base
+    }
+
+    item HideMask
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = Mask_Hide,
+        BloodLocation = Head,
+        BodyLocation = base:maskeyes,
+        CanHaveHoles = true,
+        ClothingItem = Hat_HockeyMask_Hide,
+        FabricType = Leather,
+        ScratchDefense = 20,
+        Insulation = 0.25,
+        WindResistance = 0.55,
+        VisionModifier = 0.5,
+        DiscomfortModifier = 0.05,
+        Weight = 0.3,
+        WorldStaticModel = HockeyMask_Metal,
+    }
+
+    item HidePoncho
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RainPoncho_Crafted_Tarp,
+        BloodLocation = Shirt;Neck;FullHelmet;ShortsShort,
+        BodyLocation = base:jackethat,
+        ClothingItem = PonchoTarp,
+        FabricType = Leather,
+        Insulation = 0.2,
+        WindResistance = 0.6,
+        ScratchDefense = 10,
+        RunSpeedModifier = 0.9,
+        DiscomfortModifier = 0.15,
+        Weight = 1.2,
+        WorldStaticModel = Poncho_Ground,
+    }
+}

@@ -1,0 +1,24 @@
+/*
+    Deadhide: the skill "Mimicry" (Deadhide_Mimicry), read by the game at start-up, in the player's game and on the
+    server, before the scripts (so a profession can give it with XPBoosts). Shown with Sneaking and Lightfooted
+    (category Agility). Its level sets the camouflage: lua/shared/Deadhide_Shared.lua (Deadhide.settings).
+    Name and description: IGUI_perks_Deadhide_Mimicry and IGUI_perks_Deadhide_Mimicry_Description (IG_UI.json).
+*/
+VERSION = 1,
+
+perk Deadhide_Mimicry
+{
+    parent = Agility,
+    translation = Deadhide_Mimicry,
+    passive = false,
+    xp1 = 50,
+    xp2 = 75,
+    xp3 = 110,
+    xp4 = 150,
+    xp5 = 200,
+    xp6 = 260,
+    xp7 = 330,
+    xp8 = 410,
+    xp9 = 500,
+    xp10 = 600,
+}
