@@ -1,8 +1,8 @@
 # Deadhide
 
-<img src="docs/images/banniere.png" width="100%" alt="Deadhide: a Corpse Tanner in a dead hide mask and poncho, a zombie that stops and stares, the mod's items">
+<img src="docs/images/banniere.png" width="100%" alt="Deadhide, like a 1993 horror VHS cover: a Corpse Tanner in a dead hide mask by torchlight, the horde behind. They stop. They stare. Then they charge.">
 
-Version 0.2.0 - a Project Zomboid **Build 42** mod. *[Version française](README.fr.md)*
+Version 0.2.1 - a Project Zomboid **Build 42** mod. *[Version française](README.fr.md)*
 
 Skin the dead, tan their hide and wear it: zombies hesitate before they charge. A new profession and a skill of its
 own.
@@ -188,6 +188,6 @@ Open an issue on this repository with the game version, single player or server,
 ## Credits and rights
 
 - fb1cc8d3: code and design. Made with pz-modkit 0.4.7 (API checks, lint, multiplayer bench).
-- Banner, Workshop picture and icon: drawn from the game's own models, animations and tiles; lettering in Oswald,
-  Noto Sans, Eater and Bebas Neue (SIL Open Font License 1.1).
+- Banner, Workshop picture and icon (a 1993 VHS cover): rendered from the game's own models and animations;
+  lettering in Eater, Bebas Neue and Oswald (SIL Open Font License 1.1).
 - All rights reserved. Project Zomboid and its assets belong to The Indie Stone.

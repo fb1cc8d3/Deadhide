@@ -1,8 +1,8 @@
 # Deadhide (Peau-Morte)
 
-<img src="docs/images/banniere.fr.png" width="100%" alt="Deadhide : un Tanneur de cadavres en masque et poncho de peau morte, un zombie qui s'arrête et le fixe, les objets du mod">
+<img src="docs/images/banniere.fr.png" width="100%" alt="Deadhide, comme une jaquette de cassette VHS d'horreur de 1993 : un Tanneur de cadavres en masque de peau morte à la lueur d'une torche, la horde derrière. Ils s'arrêtent. Ils fixent. Puis ils chargent.">
 
-Version 0.2.0 - un mod Project Zomboid **Build 42**. *[English version](README.md)*
+Version 0.2.1 - un mod Project Zomboid **Build 42**. *[English version](README.md)*
 
 Dépecez les morts, tannez leur peau et portez-la : les zombies hésitent avant de charger. Un nouveau métier et une
 compétence à part.
@@ -196,6 +196,6 @@ Ouvrez une « issue » sur ce dépôt avec la version du jeu, solo ou serveur, e
 ## Crédits et droits
 
 - fb1cc8d3 : code et conception. Fait avec pz-modkit 0.4.7 (vérification de l'API, lint, banc multijoueur).
-- Bannière, image du Workshop et icône : faites avec les modèles, animations et tuiles du jeu ; lettres en Oswald,
-  Noto Sans, Eater et Bebas Neue (SIL Open Font License 1.1).
+- Bannière, image du Workshop et icône (une jaquette VHS de 1993) : rendues avec les modèles et animations du jeu ;
+  lettres en Eater, Bebas Neue et Oswald (SIL Open Font License 1.1).
 - Tous droits réservés. Project Zomboid et ses ressources appartiennent à The Indie Stone.

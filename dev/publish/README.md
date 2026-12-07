@@ -1,8 +1,8 @@
 # Images de publication (bannière, carré du Workshop, icône du mod)
 
 Scripts qui ont fait les trois versions proposées le 07/12/2026 (version 1 : scène dans le jeu, 2 : registre du
-tanneur, 3 : jaquette VHS 1993). Retenues pour 0.2.0 : **bannière 1** (`docs/images/banniere.png` et
-`banniere.fr.png`), **carré 3** (`mod/preview.png` et `42/poster.png`), **icône 2** (`42/icon.png`).
+tanneur, 3 : jaquette VHS 1993). Retenue par l'utilisateur (0.2.1) : la **version 3, jaquette VHS 1993**, partout : bannière
+(`docs/images/banniere.png` et `banniere.fr.png`), carré (`mod/preview.png` et `42/poster.png`), icône (`42/icon.png`).
 
 Polices : Oswald, Noto Sans, IM FELL English, Caveat, Eater, Bebas Neue, toutes sous SIL Open Font License 1.1,
 téléchargées depuis le dépôt Google Fonts (`ofl/<famille>/`) dans `fonts/` du dossier de travail ; elles ne sont pas

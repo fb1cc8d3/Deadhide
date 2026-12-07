@@ -9,7 +9,7 @@
 local Deadhide = {}
 
 Deadhide.MOD_ID = "Deadhide"
-Deadhide.VERSION = "0.2.0"
+Deadhide.VERSION = "0.2.1"
 Deadhide.PERK_ID = "Deadhide_Mimicry"   -- media/perks.txt
 
 -- The worn pieces and their share of the camouflage: mask and poncho together give all of it, one piece half. A

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (7 December 2026)
+
+- **Publication pictures**: the "1993 VHS cover" version everywhere, as chosen: the README banner (English and
+  French), the Steam Workshop square and the mod's icon in the game's mod list (the masked face, lit from the side,
+  in a blood-red frame).
+
 ## 0.2.0 (7 December 2026)
 
 Ready for the Steam Workshop: the pieces get their own look, the mod speaks seven more languages, and the whole
