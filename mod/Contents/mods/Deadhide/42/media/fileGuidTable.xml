@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fileGuidTable>
+	<files>
+		<path>media/clothing/clothingItems/Deadhide_HideMask.xml</path>
+		<guid>22220be7-fcf1-404a-9a4a-2002cd46c867</guid>
+	</files>
+	<files>
+		<path>media/clothing/clothingItems/Deadhide_FreshHideMask.xml</path>
+		<guid>6322b317-3ae7-46b3-a876-1c3c4986e8ff</guid>
+	</files>
+	<files>
+		<path>media/clothing/clothingItems/Deadhide_HidePoncho.xml</path>
+		<guid>d9cbf27b-d15b-4531-9957-0677bfeb65f1</guid>
+	</files>
+	<files>
+		<path>media/clothing/clothingItems/Deadhide_HidePonchoDOWN.xml</path>
+		<guid>13703b44-382b-4f27-9dea-f6d855357d19</guid>
+	</files>
+	<files>
+		<path>media/clothing/clothingItems/Deadhide_FreshHidePoncho.xml</path>
+		<guid>680b6f50-d15a-4ef5-8f91-2bb4cf86ca3c</guid>
+	</files>
+	<files>
+		<path>media/clothing/clothingItems/Deadhide_FreshHidePonchoDOWN.xml</path>
+		<guid>101cf9da-2921-423c-9ff9-405d40f6089e</guid>
+	</files>
+</fileGuidTable>

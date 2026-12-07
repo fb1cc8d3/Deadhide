@@ -53,6 +53,9 @@ local LOOK_GAP = 0.25         -- seconds: two sightings closer than this are one
 local KICK_MS = 250           -- a charging zombie still standing idle is set walking again at most this often
 local HOLD_MS = 500           -- after a hesitation, a zombie that starts walking without a target is stopped again
 local nextPurge = 0
+local SLIP_FLUSH_MS = 3000    -- how often this game reports the hesitations it saw (Mimicry XP, Deadhide_Server.lua)
+local slipsPending = {}       -- [IsoPlayer] = hesitations not reported yet
+local nextSlipFlush = 0
 
 -- Counters for tests and the bench (read with: require("Deadhide_Shared").Camo.stats).
 Camo.stats = { hesitations = 0, charges = 0, witnesses = 0, near = 0, kicks = 0, stops = 0 }
@@ -81,7 +84,7 @@ end
 
 local function newLook(zombie, target, now)
     return { target = target, look = 0, seen = now, witnessUntil = 0, charged = false, dropped = false, kick = 0,
-        kicks = 0, restore = false, wasUseless = false,
+        kicks = 0, restore = false, wasUseless = false, rewarded = false,
         outfit = zombie:getPersistentOutfitID(), online = zombie:getOnlineID() }
 end
 
@@ -137,6 +140,24 @@ local function expose(player)
     st.exposedUntil = math.max(st.exposedUntil, getTimestampMs() + EXPOSE_MS)
 end
 
+-- Mimicry XP: one hesitation per zombie and look, reported in batches. The server gives the XP (multiplayer) and caps
+-- it per in-game hour; in single player this game is the server.
+local function slipped(player)
+    slipsPending[player] = (slipsPending[player] or 0) + 1
+end
+
+local function flushSlips(now)
+    nextSlipFlush = now + SLIP_FLUSH_MS
+    for player, n in pairs(slipsPending) do
+        slipsPending[player] = nil
+        if isClient() then
+            sendClientCommand(player, Deadhide.COMMAND, "slip", { n = n })
+        elseif Deadhide.Server then
+            Deadhide.Server.slipped(player, n)
+        end
+    end
+end
+
 local function purge(now)
     nextPurge = now + PURGE_MS
     for z, zs in pairs(zombies) do
@@ -164,6 +185,9 @@ local function onZombieUpdate(zombie)
     local now = getTimestampMs()
     if now >= nextPurge then
         purge(now)
+    end
+    if now >= nextSlipFlush then
+        flushSlips(now)
     end
     if isClient() and zombie:isRemoteZombie() then
         return   -- another game moves this zombie
@@ -247,6 +271,10 @@ local function onZombieUpdate(zombie)
     zombie:setUseless(true)
     zs.restore = true
     Camo.stats.hesitations = Camo.stats.hesitations + 1
+    if not zs.rewarded then
+        zs.rewarded = true
+        slipped(target)
+    end
 end
 
 local function onPlayerAttackFinished(player, weapon)

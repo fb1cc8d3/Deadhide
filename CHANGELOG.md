@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.1.0 (7 December 2026)
+
+The trade of the Corpse Tanner: skin the dead, wear their hide fresh or tan it, and teach it to others.
+
+- **Skinning**: right-click a zombie corpse with a butchering knife, "Skin the Corpse". You get a **Fresh Dead Hide**
+  (two at times, more often with Butchering) and a **Zombie Brain**, and some blood on your clothes. A corpse is
+  skinned once.
+- **Fresh pieces**: cut a **Fresh Dead Hide Mask** (1 hide) or **Fresh Dead Hide Poncho** (2 hides) with a sharp
+  knife or scissors. They camouflage 30 % better than tanned pieces, but they rot in 2.5 days from the hide's own age
+  (their condition drops, then they fall apart), and a worn fresh piece makes you sick like 3 corpses around you
+  (scaled by the game's "decaying corpse health impact" option; a mask that filters corpses protects).
+- **Tanning**: brain tan from the game's recipe, which takes a zombie brain; tan the hide in the game's tannin barrel,
+  dry it on the medium drying rack (as long as the game's medium leather), then sew the **Dead Hide Mask** (1 tanned
+  hide) or **Dead Hide Poncho** (3 tanned hides) with heavy thread and a needle. Tanned pieces last.
+- **Rain**: a wet piece, or rain falling on you outside, takes up to half of a piece's camouflage away.
+- **Profession**: **Corpse Tanner** (costs 4 points): Mimicry 2, Butchering 2, Tailoring 1, and the seven recipes
+  known from the start. Every other character learns them from **The Corpse Tanner's Ledger**, found in butcher
+  shops, hunting, camping and fishing stores, tailoring shops, bookstores and libraries, rarely in homes; a tanner can
+  write one in a notebook or a journal.
+- **Mimicry XP**: each zombie that hesitates before you gives some (2 by default, 60 an hour at most).
+- Seven new sandbox options (fresh pieces, sickness, rain, Mimicry XP, ledger loot).
+- The pieces keep the game's models and icons for now: the mod's own look comes in the next version.
+- Multiplayer: the server decides what matters (skinning, crafting, rot, sickness, Mimicry XP, capped per hour); two
+  fixes found on the test bench: the date of a fresh piece now reaches the player's game (it was sent before the piece
+  itself), and the "fell apart" message is named in the player's language (a dedicated server has no translations of
+  mods).
+- Tests: `tests/sim_deadhide.lua` (67 checks) and `tests/sim_server.lua` (45 checks), offline; the pz-modkit bench in
+  single player, on a dedicated server with two players and in a hosted game (see README, Multiplayer).
+
 ## 0.0.1 (prototype, 7 December 2026)
 
 The camouflage alone, to check that it can work in solo and in multiplayer before the profession, the skinning and

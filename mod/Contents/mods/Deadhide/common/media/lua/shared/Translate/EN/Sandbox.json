@@ -17,5 +17,19 @@
     "Sandbox_Deadhide_WitnessSeconds": "Witnesses remember (seconds)",
     "Sandbox_Deadhide_WitnessSeconds_tooltip": "A zombie that saw you run, strike or shoot charges, and keeps seeing through your hide this long.",
     "Sandbox_Deadhide_MimicryXP": "Mimicry XP multiplier",
-    "Sandbox_Deadhide_MimicryXP_tooltip": "Used when the global XP multiplier is off, like the game's own skill multipliers."
+    "Sandbox_Deadhide_MimicryXP_tooltip": "Used when the global XP multiplier is off, like the game's own skill multipliers.",
+    "Sandbox_Deadhide_FreshBonus": "Fresh piece bonus",
+    "Sandbox_Deadhide_FreshBonus_tooltip": "A fresh piece counts this many times a tanned one (1.3: the hesitation is 30 %% longer with a fresh mask and poncho).",
+    "Sandbox_Deadhide_FreshDays": "Fresh pieces last (days)",
+    "Sandbox_Deadhide_FreshDays_tooltip": "Days before a fresh mask or poncho rots away, counted from when it is first carried.",
+    "Sandbox_Deadhide_FreshSickness": "Fresh pieces make you sick (corpses)",
+    "Sandbox_Deadhide_FreshSickness_tooltip": "Each worn fresh piece makes you as sick as this many corpses around you (0: not at all). The game's option Decaying Corpse Health Impact counts as for real corpses, and a mask that protects from corpses protects from them.",
+    "Sandbox_Deadhide_RainWeakening": "Rain weakening",
+    "Sandbox_Deadhide_RainWeakening_tooltip": "Share of the camouflage a soaked piece loses (0.5: half). It counts the piece's wetness, or the rain falling on you outdoors.",
+    "Sandbox_Deadhide_SlipXP": "Mimicry XP per hesitation",
+    "Sandbox_Deadhide_SlipXP_tooltip": "Mimicry XP each time a zombie hesitates before you.",
+    "Sandbox_Deadhide_SlipXPPerHour": "Mimicry XP per hour, at most",
+    "Sandbox_Deadhide_SlipXPPerHour_tooltip": "Cap on the XP from hesitations, per in-game hour.",
+    "Sandbox_Deadhide_LedgerLoot": "Ledger loot",
+    "Sandbox_Deadhide_LedgerLoot_tooltip": "Multiplies the chance of finding the Corpse Tanner's Ledger (0: never in the world; a tanner can still write one)."
 }

@@ -1,4 +1,13 @@
 {
     "Deadhide.HideMask": "Masque en peau de mort",
-    "Deadhide.HidePoncho": "Poncho en peau de mort"
+    "Deadhide.HidePoncho": "Poncho en peau de mort",
+    "Deadhide.ZombieHide": "Peau de mort fraîche",
+    "Deadhide.ZombieBrain": "Cerveau de zombie",
+    "Deadhide.ZombieHide_TanWet": "Peau de mort tannée humide",
+    "Deadhide.ZombieHide_Tan": "Peau de mort tannée",
+    "Deadhide.FreshHideMask": "Masque en peau de mort fraîche",
+    "Deadhide.FreshHidePoncho": "Poncho en peau de mort fraîche",
+    "Deadhide.FreshHidePonchoDOWN": "Poncho en peau de mort fraîche",
+    "Deadhide.HidePonchoDOWN": "Poncho en peau de mort",
+    "Deadhide.TannersLedger": "Le registre du tanneur de cadavres"
 }

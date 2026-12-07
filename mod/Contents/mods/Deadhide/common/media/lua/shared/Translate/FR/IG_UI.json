@@ -1,4 +1,6 @@
 {
     "IGUI_perks_Deadhide_Mimicry": "Mimétisme",
-    "IGUI_perks_Deadhide_Mimicry_Description": "Passer pour un mort quand vous portez sa peau. Plus il est haut, plus un zombie hésite avant de charger, et plus vous pouvez approcher avant qu'il vous voie d'office."
+    "IGUI_perks_Deadhide_Mimicry_Description": "Passer pour un mort quand vous portez sa peau. Plus il est haut, plus un zombie hésite avant de charger, et plus vous pouvez approcher avant qu'il vous voie d'office.",
+    "IGUI_Deadhide_Skinning": "Dépeçage",
+    "IGUI_Deadhide_FellApart": "%1 est tombé en lambeaux."
 }

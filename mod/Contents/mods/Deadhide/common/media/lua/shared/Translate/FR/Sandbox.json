@@ -17,5 +17,19 @@
     "Sandbox_Deadhide_WitnessSeconds": "Mémoire des témoins (secondes)",
     "Sandbox_Deadhide_WitnessSeconds_tooltip": "Un zombie qui vous a vu courir, frapper ou tirer charge, et voit à travers votre peau pendant ce temps.",
     "Sandbox_Deadhide_MimicryXP": "Multiplicateur d'XP de Mimétisme",
-    "Sandbox_Deadhide_MimicryXP_tooltip": "Utilisé quand le multiplicateur global d'XP est désactivé, comme ceux des compétences du jeu."
+    "Sandbox_Deadhide_MimicryXP_tooltip": "Utilisé quand le multiplicateur global d'XP est désactivé, comme ceux des compétences du jeu.",
+    "Sandbox_Deadhide_FreshBonus": "Bonus des pièces fraîches",
+    "Sandbox_Deadhide_FreshBonus_tooltip": "Une pièce fraîche compte autant de fois une pièce tannée (1,3 : l'hésitation dure 30 %% de plus avec un masque et un poncho frais).",
+    "Sandbox_Deadhide_FreshDays": "Durée des pièces fraîches (jours)",
+    "Sandbox_Deadhide_FreshDays_tooltip": "Jours avant qu'un masque ou un poncho frais pourrisse, à compter du moment où on le porte sur soi.",
+    "Sandbox_Deadhide_FreshSickness": "Les pièces fraîches rendent malade (cadavres)",
+    "Sandbox_Deadhide_FreshSickness_tooltip": "Chaque pièce fraîche portée rend aussi malade que ce nombre de cadavres autour de vous (0 : pas du tout). L'option du jeu « Impact des cadavres en décomposition sur la santé » compte comme pour de vrais cadavres, et un masque qui protège des cadavres en protège aussi.",
+    "Sandbox_Deadhide_RainWeakening": "Effet de la pluie",
+    "Sandbox_Deadhide_RainWeakening_tooltip": "Part du camouflage qu'une pièce trempée perd (0,5 : la moitié). Compte l'humidité de la pièce, ou la pluie qui tombe sur vous dehors.",
+    "Sandbox_Deadhide_SlipXP": "XP de Mimétisme par hésitation",
+    "Sandbox_Deadhide_SlipXP_tooltip": "XP de Mimétisme à chaque fois qu'un zombie hésite devant vous.",
+    "Sandbox_Deadhide_SlipXPPerHour": "XP par heure, au plus",
+    "Sandbox_Deadhide_SlipXPPerHour_tooltip": "Plafond de l'XP des hésitations, par heure de jeu.",
+    "Sandbox_Deadhide_LedgerLoot": "Registre dans le butin",
+    "Sandbox_Deadhide_LedgerLoot_tooltip": "Multiplie la chance de trouver le registre du tanneur de cadavres (0 : jamais dans le monde ; un tanneur peut toujours en écrire un)."
 }

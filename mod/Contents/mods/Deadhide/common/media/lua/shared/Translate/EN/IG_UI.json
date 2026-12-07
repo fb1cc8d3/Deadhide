@@ -1,4 +1,6 @@
 {
     "IGUI_perks_Deadhide_Mimicry": "Mimicry",
-    "IGUI_perks_Deadhide_Mimicry_Description": "Passing for one of the dead while you wear their hide. The higher it is, the longer a zombie hesitates before it charges, and the closer you can come before it sees you at once."
+    "IGUI_perks_Deadhide_Mimicry_Description": "Passing for one of the dead while you wear their hide. The higher it is, the longer a zombie hesitates before it charges, and the closer you can come before it sees you at once.",
+    "IGUI_Deadhide_Skinning": "Skinning",
+    "IGUI_Deadhide_FellApart": "%1 has rotted away."
 }

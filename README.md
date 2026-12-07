@@ -1,21 +1,19 @@
 # Deadhide
 
-Version 0.0.1 (prototype) - a Project Zomboid **Build 42** mod. *[Version française](README.fr.md)*
+Version 0.1.0 - a Project Zomboid **Build 42** mod. *[Version française](README.fr.md)*
 
 Skin the dead, tan their hide and wear it: zombies hesitate before they charge. A new profession and a skill of its
 own.
 
 ![How long a zombie hesitates, by Mimicry level](docs/images/hesitation.svg)
 
-> **Prototype.** This version holds the camouflage only: the two pieces, the Mimicry skill and the zombies'
-> hesitation. The Corpse Tanner profession, skinning, tanning, the skill book and the pieces' own looks come in the
-> next version.
+> The pieces keep the game's models and icons for now: their own look comes in the next version.
 
 ## What it does
 
-Wear the **Dead Hide Mask** and the **Dead Hide Poncho**. A zombie that spots you does not charge at once: it stops
-and looks at you. If it looks long enough, it charges as usual. If you leave its sight, it forgets you, half a second
-of its look for each second.
+Wear a mask and a poncho cut from the hide of the dead. A zombie that spots you does not charge at once: it stops and
+looks at you. If it looks long enough, it charges as usual. If you leave its sight, it forgets you, half a second of
+its look for each second.
 
 | Mimicry level | Mask and poncho | One piece | Seen at once closer than |
 |---|---|---|---|
@@ -23,95 +21,156 @@ of its look for each second.
 | 5 | 3.25 s | 1.6 s | 2.1 tiles (one piece: 2.55) |
 | 10 | 6 s | 3 s | 1.2 tiles (one piece: 2.1) |
 
+Two ways to dress:
+
+- **Fresh hide**, quick to make: 30 % more camouflage. But the piece rots in two and a half days and makes you sick
+  while you wear it.
+- **Tanned hide**, longer to make: the piece lasts.
+
 ## How to get the pieces
 
-The pieces have no recipe nor loot yet: skinning and tanning come in the next version.
+1. **Skin**: right-click a zombie corpse with a butchering knife (kitchen knife, hunting knife…), "Skin the Corpse".
+   You get a **Fresh Dead Hide** (two at times, more often with Butchering) and a **Zombie Brain**, and some blood on
+   your clothes. A corpse is skinned once.
+2. **Fresh pieces** (crafting menu, next to a work surface): with a sharp knife or scissors, *Cut Fresh Dead Hide
+   Mask* (1 hide) or *Cut Fresh Dead Hide Poncho* (2 hides). The piece is as old as its hide: a hide one day old makes
+   a piece that rots one day sooner.
+3. **Tanned pieces**:
+   - brain tan comes from the game's recipe, which takes the zombie brain;
+   - *Tan Dead Hide* in the game's **tannin barrel** gives a wet tanned hide (and the bowl back);
+   - *Dry Dead Hide* on the game's **medium drying rack**, as long as the game's medium leather;
+   - with heavy thread, a needle and scissors or a knife, *Sew Dead Hide Mask* (1 tanned hide) or *Sew Dead Hide
+     Poncho* (3 tanned hides).
 
-- **Single player**: start the game in debug mode, spawn `Deadhide.HideMask` and `Deadhide.HidePoncho` from the
-  items list and set the Mimicry level in the player's skills panel.
-- **On a server**, an admin types the game's own commands: `/additem "name" Deadhide.HideMask`,
-  `/additem "name" Deadhide.HidePoncho` and `/addxp "name" Deadhide_Mimicry=11000`.
+These seven recipes must be learnt. The **Corpse Tanner** profession knows them from the start. Other characters learn
+them from **The Corpse Tanner's Ledger**:
+
+| Where | Chance per piece of furniture |
+|---|---|
+| Butcher shops (shelves) | ≈ 7.8 % |
+| Hunting, camping and fishing stores (counters, shelves) | ≈ 7.8 % |
+| Sewing stores and tailoring workshops | ≈ 3.9 % |
+| Bookstores (outdoors shelf) | ≈ 3.9 % |
+| Libraries | ≈ 2 % |
+| Homes: attics, closets, garages, living rooms | ≈ 0.8 % |
+
+A tanner can also write one with a pencil or a pen, in a notebook or a journal.
 
 ## In game
 
-- Wear both pieces for the full hesitation; one piece gives half.
+- **Corpse Tanner**: costs 4 points (like the mechanic). Mimicry 2, Butchering 2, Tailoring 1 and the seven recipes.
+- Wear both pieces for the full hesitation; one piece gives half of it. Fresh pieces count 30 % more.
+- **Fresh pieces**: their condition drops with time, then they fall apart ("… has rotted away"). While worn, each one
+  makes you sick like 3 corpses around you, scaled by the game's "Decaying corpse health impact" option (nothing when
+  it is "None"). A mask that filters the smell of corpses protects from it.
+- **Rain**: a wet piece, or rain falling on you outside, loses up to half of its camouflage.
 - **Crouched**, a zombie's look counts 0.6: 10 s instead of 6 at level 10.
-- **No hesitation** when you run, sprint, strike or shoot while it looks, or when you are too close. A zombie that saw
-  you give yourself away, or that you hit, is a **witness**: it charges at once and keeps seeing through the hide for
+- **No hesitation** if you run, sprint, strike or shoot while it looks at you, or if you are too close. A zombie that
+  saw you give yourself away, or that you hit, becomes a **witness**: it charges at once and sees through the hide for
   2 minutes.
-- A zombie that is already attacking is never touched.
-- Like any mask or hat in the game, the mask can be **knocked off** when a zombie hits your head.
+- Each zombie that hesitates before you gives **Mimicry** XP (2 by default, 60 an hour at most).
+- A zombie already attacking is never touched. Like any mask in the game, the mask can **fall off** when a zombie hits
+  your head.
 
-Server options (page *Deadhide*): on/off, the "seen at once" distance and the hesitation at levels 0 and 10, how fast
-a zombie forgets, the crouched factor and how long a witness remembers.
+Server options (page *Deadhide*):
+- the camouflage, the "seen at once" distance, the hesitation at levels 0 and 10, how fast zombies forget, the crouch
+  factor, the witnesses' memory, the XP multiplier;
+- the bonus and the life of fresh pieces, the sickness they give;
+- the effect of rain;
+- the XP per hesitation and its cap per hour;
+- how often the ledger is found (0: never).
 
 ## How it works
 
-Build 42 zombies see with `IsoZombie.spottedNew`: light, angle, movement, crouching, traits. No clothing counts and
-Lua cannot change that sum, so the camouflage works after the sighting. The details and the line numbers of the
-game's code are at the top of `lua/client/Deadhide_Camo.lua`:
+In Build 42, zombies see with `IsoZombie.spottedNew`: light, angle, movement, crouching, traits. No clothing counts
+there, and Lua cannot change that computation: the camouflage acts after the sighting. The details, with line numbers
+in the game's code, are at the top of `lua/client/Deadhide_Camo.lua`:
 
-- the camouflage adds up each zombie's look at a camouflaged player; until it reaches the hesitation time, the zombie
-  drops its target and is made "useless" for one frame. Without that frame, the game's forced re-sighting would put
-  the target back for about 15 seconds;
-- a hesitating zombie is stopped where it stands, as the game's smoke trap does, and the walk its sighting asked for
-  is cancelled;
-- when it charges, the zombie is set walking at once. Behind a wall, a door or a window, it is put in the game's path
-  state, which thumps the door and climbs the window.
+- The camouflage adds up each zombie's look at a camouflaged player. Until that look reaches the hesitation time, the
+  zombie drops its target and is made "useless" for one frame. Without that frame, the game would force the target
+  back for about 15 seconds.
+- A hesitating zombie is stopped where it stands, as the game's smoke trap does, and the walk its sighting asked for
+  is cancelled.
+- When it charges, the zombie starts walking at once. Behind a wall, a door or a window, it goes into the game's
+  path-finding state, which breaks the door and climbs the window.
+
+The rest goes through the game's own mechanisms:
+
+- skinning is a timed action like butchering animals;
+- tanning and drying are recipes of their stations (`Tags = TanLeather` and `DryLeatherMedium`);
+- the sickness is the game's corpse sickness (`CharacterStat.FOOD_SICKNESS`);
+- the profession is a `character_profession_definition` with its recipes (`GrantedRecipes`), and the ledger is a book
+  that teaches recipes (`LearnedRecipes`).
 
 ## Multiplayer
 
-- **Who does what**: a zombie's brain runs in the game of the player it chases (the server hands it over). The
-  camouflage runs in each player's own game (`lua/client`). It only changes the zombies that game owns, and only for
-  that game's own players, whose Mimicry level it knows. Nothing is sent over the network. The server keeps the skill
-  (XP given with `addXp` reaches the player).
-- A zombie can only spot a player in that player's own game (`IsoPlayer.updateLOS`). If another player's game takes
-  the zombie while it hesitates, the zombie loses sight of the camouflaged player. That makes them harder to find,
+- **Who does what**:
+  - The server decides everything that matters. It runs the skinning, which marks the corpse for everyone and creates
+    the items, and the recipes. It rots fresh pieces every 10 in-game minutes and gives the sickness every in-game
+    minute. It gives the Mimicry XP, capped per hour.
+  - The camouflage runs in each player's game (`lua/client`). It only changes the zombies that game drives, and only
+    for its own players. The game reports hesitations to the server every 3 seconds for the XP, and the server checks
+    what it receives.
+  - The server's messages name the item in the player's language: a dedicated server has no translations of mods.
+- A zombie can spot a player only in that player's game (`IsoPlayer.updateLOS`). If another player's game takes the
+  zombie while it hesitates, the zombie loses sight of the camouflaged player. That makes the player harder to find,
   never easier.
-- **Tested on the pz-modkit bench** (7 December 2026, game 42.22.2):
-  - single player: levels 0, 5 and 10, witnesses;
-  - dedicated server with two players (levels 2 and 10; a second player next to the zombie, then hidden behind it);
-  - hosted game (player in a house, zombie behind a window).
-
-  Every hesitation was within 0.03 s of the table, and no Lua error showed up.
+- **Tried on the pz-modkit bench** (7 December 2026, game 42.22.2), with no Lua error:
+  - single player: skinning, the five hand recipes, tanning at the barrel, drying started on the rack, reading and
+    writing the ledger, rot, sickness, rain, the ledger's loot;
+  - dedicated server with two players: profession picked at creation, skinning by the second player (corpse marked
+    for all), fresh mask dated in the player's game, camouflage and XP, sickness, rot and the mask's removal seen by
+    the other player;
+  - hosted game: the host's profession, rot with the translated message, the host's camouflage and XP.
+- ⏳ Not seen yet: the end of a drying (7 in-game days), tanning and drying in multiplayer (the same recipes and game
+  stations as in single player).
 
 ## Tests
 
-- `lua tests/sim_deadhide.lua`: a simulated game in the real frame order (50 checks: levels, pieces, distance,
-  crouching, witnesses, forgetting, multiplayer ownership, walls, reused zombies, 20 zombies at once).
-- pz-modkit: `lint_mod`, `check_translations`, `check_kahlua` (no error).
+- `lua tests/sim_deadhide.lua`: a simulated game in the real order of frames. Its 67 checks cover:
+  - levels, pieces, distance, crouching;
+  - witnesses and forgetting;
+  - the owned zombie in multiplayer, walls and reused zombies;
+  - fresh pieces, rain, XP per hesitation;
+  - 20 zombies at once.
+- `lua tests/sim_server.lua` (45 checks): rot, sickness, the XP and its cap, which corpses can be skinned, in single
+  player and on a server.
+- pz-modkit: `lint_mod`, `check_translations` and `check_kahlua` report no error.
 
 ## Installation
 
-- **Manual**: copy the folder `mod/Contents/mods/Deadhide` into your `Zomboid/mods/` folder (`~/Zomboid/mods/` on
+- **By hand**: copy the folder `mod/Contents/mods/Deadhide` into your `Zomboid/mods/` folder (`~/Zomboid/mods/` on
   Linux and macOS, `C:\Users\<you>\Zomboid\mods\` on Windows).
 - Not on the Steam Workshop yet.
 
 ## Compatibility
 
-- Game version: Build 42 (42.22 or later).
-- Mod ID: `Deadhide`. Required mods: none.
-- Mods that change zombie targeting or the "useless" flag may clash.
+- Game version: Build 42 (42.22 or newer).
+- Mod ID: `Deadhide`. No required mod.
+- Mods that change zombie targeting or their "useless" flag may conflict.
+- Bandits (NPC mod): not tried yet.
 
 ## Sources
 
-Read in the installed game (42.22.2), names only (no game code is copied in this repository):
+Read in the installed game (42.22.2), names only (no game code is copied into this repository):
 
 - sighting: `IsoZombie.spottedNew`, `IsoPlayer.updateLOS`, `IsoZombie.pathToCharacter`;
-- multiplayer: `NetworkZombieManager.canSpotted` and `updateAuth` (who owns a zombie, who may spot whom);
+- multiplayer: `NetworkZombieManager.canSpotted` and `updateAuth` (who owns a zombie, who can spot whom);
 - stopping and walking: `IsoTrap` (smoke trap), `ZombieIdleState`, `WalkTowardState`, `PathFindState`;
 - reused zombies: `VirtualZombieManager.reuseZombie`, `IsoZombie.resetForReuse`;
-- falling masks: `IsoGameCharacter.helmetFallFromWornItems`.
+- masks that fall: `IsoGameCharacter.helmetFallFromWornItems`;
+- corpse sickness: `BodyDamage.UpdateIllness`; tanning and drying: the `TanninBarrel` and `DryingRackMedium`
+  stations (`entity_leather_prep.txt`); crafting: `ISHandcraftAction.lua`.
 
-Tools: [pz-modkit](https://github.com/fb1cc8d3) 0.4.5 (`lua_api`, `lint_mod`, `check_translations`, `check_kahlua`,
-the multiplayer bench). The two pieces use the game's own models and icons until the next version.
+Tools: [pz-modkit](https://github.com/fb1cc8d3) 0.4.6 (`lua_api`, `find_recipe`, `where_to_find`, `lint_mod`,
+`check_translations`, `check_kahlua`, the multiplayer bench, its web page).
 
 ## Report a bug
 
-Open an issue on this repository with the game version, single player or server, and the console lines that follow
+Open an issue on this repository with the game version, single player or server, and the console lines after
 `Deadhide`.
 
 ## Credits and rights
 
-- fb1cc8d3: code and design. Made with pz-modkit 0.4.5 (skeleton, API checks, lint, multiplayer bench).
+- fb1cc8d3: code and design. Made with pz-modkit 0.4.6 (API checks, lint, multiplayer bench).
 - All rights reserved. Project Zomboid and its assets belong to The Indie Stone.

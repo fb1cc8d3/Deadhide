@@ -1,7 +1,16 @@
 /*
-    Deadhide 0.0.1 (prototype): the two pieces that make the camouflage, with the game's own models for now (the hide
-    mask and the tarp poncho); their own textures come later. Each piece gives half the camouflage:
-    Deadhide.PIECES in lua/shared/Deadhide_Shared.lua.
+    Deadhide 0.1.0: the hide of the dead, from the corpse to the worn piece.
+
+        zombie corpse --(skin it: knife, right-click; lua/shared/Deadhide_SkinAction.lua)--> ZombieHide + ZombieBrain
+        ZombieHide --(cut, Deadhide_Recipes.txt)--> FreshHideMask / FreshHidePoncho: worn at once, they rot
+        ZombieBrain --(the game's CreateBrainTan: tag base:animalbrain)--> Base.BrainTan
+        ZombieHide + brain tan --(tannin barrel)--> ZombieHide_TanWet --(drying rack)--> ZombieHide_Tan
+        ZombieHide_Tan --(sew)--> HideMask / HidePoncho: they last
+
+    The camouflage reads the worn pieces in Deadhide.PIECES (lua/shared/Deadhide_Shared.lua). Every clothing item
+    names its own ClothingItem (media/clothing/clothingItems/Deadhide_*.xml, listed in media/fileGuidTable.xml): a
+    ClothingItem name maps to one item only, so borrowing the game's would turn the game's item into this one.
+    Icons and textures are the game's for now (Hat_HockeyMask_Hide, PonchoTarp): their own come with the chosen look.
 */
 module Deadhide
 {
@@ -9,6 +18,129 @@ module Deadhide
     {
         Base
     }
+
+    /* ------------------------------------------------------------------ from the corpse */
+
+    /* Fresh hide: rots like meat (food that cannot be eaten); the recipes refuse it once rotten. */
+    item ZombieHide
+    {
+        DisplayCategory = AnimalPart,
+        ItemType = base:food,
+        CantEat = true,
+        Weight = 1.5,
+        Icon = LeatherHide_Crude,
+        WorldStaticModel = Leather_Crude_Medium,
+        DaysFresh = 1,
+        DaysTotallyRotten = 3,
+        Tooltip = Tooltip_Deadhide_ZombieHide,
+    }
+
+    /* A zombie's brain: the game's brain tan takes it like an animal's (tag base:animalbrain, recipe CreateBrainTan). */
+    item ZombieBrain
+    {
+        DisplayCategory = AnimalPart,
+        ItemType = base:food,
+        CantEat = true,
+        Weight = 0.2,
+        Icon = BrainLarge,
+        WorldStaticModel = AnimalBrain,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        Tags = base:animalbrain,
+        Tooltip = Tooltip_Deadhide_ZombieBrain,
+    }
+
+    /* ------------------------------------------------------------------ tanning */
+
+    item ZombieHide_TanWet
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 1.5,
+        Icon = LeatherHide_CrudeTainted,
+        WorldStaticModel = Leather_CrudeTainted_Medium,
+        Tooltip = Tooltip_Leather_DryingRack,
+    }
+
+    item ZombieHide_Tan
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = LeatherHide_CrudeTainted,
+        WorldStaticModel = Leather_CrudeTainted_Medium,
+        Tooltip = Tooltip_Deadhide_ZombieHideTan,
+    }
+
+    /* ------------------------------------------------------------------ fresh pieces (they rot) */
+
+    /* Fresh pieces: a better camouflage, but they rot (Deadhide_Server.lua: condition, then they fall apart) and
+       their wearer catches corpse sickness. The server dates them the first time it sees them in a
+       player's inventory (modData DeadhideMadeAt), and counts their age from there. */
+    item FreshHideMask
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = Mask_Hide,
+        BloodLocation = Head,
+        BodyLocation = base:maskeyes,
+        ClothingItem = Deadhide_FreshHideMask,
+        FabricType = Leather,
+        ScratchDefense = 5,
+        Insulation = 0.15,
+        WindResistance = 0.3,
+        VisionModifier = 0.5,
+        DiscomfortModifier = 0.2,
+        Weight = 0.4,
+        WorldStaticModel = HockeyMask_Metal,
+        Tooltip = Tooltip_Deadhide_Fresh,
+    }
+
+    item FreshHidePoncho
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RainPoncho_Crafted_Tarp,
+        BloodLocation = Shirt;Neck;FullHelmet;ShortsShort,
+        BodyLocation = base:jackethat,
+        ClothingExtraSubmenu = UpHoodie,
+        ClothingItem = Deadhide_FreshHidePoncho,
+        ClothingItemExtra = Deadhide.FreshHidePonchoDOWN,
+        ClothingItemExtraOption = DownHoodie,
+        FabricType = Leather,
+        Insulation = 0.15,
+        WindResistance = 0.4,
+        ScratchDefense = 5,
+        RunSpeedModifier = 0.9,
+        DiscomfortModifier = 0.3,
+        Weight = 2.0,
+        WorldStaticModel = Poncho_Ground,
+        Tooltip = Tooltip_Deadhide_Fresh,
+    }
+
+    item FreshHidePonchoDOWN
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RainPoncho_Crafted_Tarp,
+        BloodLocation = Shirt;ShortsShort,
+        BodyLocation = base:jacket_down,
+        ClothingExtraSubmenu = DownHoodie,
+        ClothingItem = Deadhide_FreshHidePonchoDOWN,
+        ClothingItemExtra = Deadhide.FreshHidePoncho,
+        ClothingItemExtraOption = UpHoodie,
+        FabricType = Leather,
+        Insulation = 0.15,
+        WindResistance = 0.4,
+        ScratchDefense = 5,
+        RunSpeedModifier = 0.9,
+        DiscomfortModifier = 0.25,
+        Weight = 2.0,
+        WorldStaticModel = Poncho_Ground,
+        Tooltip = Tooltip_Deadhide_Fresh,
+    }
+
+    /* ------------------------------------------------------------------ tanned pieces (they last) */
 
     item HideMask
     {
@@ -18,7 +150,7 @@ module Deadhide
         BloodLocation = Head,
         BodyLocation = base:maskeyes,
         CanHaveHoles = true,
-        ClothingItem = Hat_HockeyMask_Hide,
+        ClothingItem = Deadhide_HideMask,
         FabricType = Leather,
         ScratchDefense = 20,
         Insulation = 0.25,
@@ -27,6 +159,7 @@ module Deadhide
         DiscomfortModifier = 0.05,
         Weight = 0.3,
         WorldStaticModel = HockeyMask_Metal,
+        Tooltip = Tooltip_Deadhide_Tanned,
     }
 
     item HidePoncho
@@ -36,7 +169,10 @@ module Deadhide
         Icon = RainPoncho_Crafted_Tarp,
         BloodLocation = Shirt;Neck;FullHelmet;ShortsShort,
         BodyLocation = base:jackethat,
-        ClothingItem = PonchoTarp,
+        ClothingExtraSubmenu = UpHoodie,
+        ClothingItem = Deadhide_HidePoncho,
+        ClothingItemExtra = Deadhide.HidePonchoDOWN,
+        ClothingItemExtraOption = DownHoodie,
         FabricType = Leather,
         Insulation = 0.2,
         WindResistance = 0.6,
@@ -45,5 +181,48 @@ module Deadhide
         DiscomfortModifier = 0.15,
         Weight = 1.2,
         WorldStaticModel = Poncho_Ground,
+        Tooltip = Tooltip_Deadhide_Tanned,
+    }
+
+    item HidePonchoDOWN
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RainPoncho_Crafted_Tarp,
+        BloodLocation = Shirt;ShortsShort,
+        BodyLocation = base:jacket_down,
+        ClothingExtraSubmenu = DownHoodie,
+        ClothingItem = Deadhide_HidePonchoDOWN,
+        ClothingItemExtra = Deadhide.HidePoncho,
+        ClothingItemExtraOption = UpHoodie,
+        FabricType = Leather,
+        Insulation = 0.2,
+        WindResistance = 0.65,
+        NeckProtectionModifier = 0.5,
+        ScratchDefense = 10,
+        RunSpeedModifier = 0.9,
+        DiscomfortModifier = 0.1,
+        Weight = 1.2,
+        WorldStaticModel = Poncho_Ground,
+        Tooltip = Tooltip_Deadhide_Tanned,
+    }
+
+    /* ------------------------------------------------------------------ the book */
+
+    /* Teaches the recipes of the trade (the Corpse Tanner knows them from the start: media/scripts/
+       Deadhide_Profession.txt). A tanner writes one for others (WriteTannersLedger); some lie in the world
+       (lua/server/Deadhide_Distributions.lua). */
+    item TannersLedger
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        Weight = 0.5,
+        Icon = Book,
+        BoredomChange = -10,
+        StressChange = 5,
+        LearnedRecipes = Deadhide_CutFreshHideMask;Deadhide_CutFreshHidePoncho;Deadhide_TanZombieHide;Deadhide_DryZombieHide;Deadhide_SewHideMask;Deadhide_SewHidePoncho;Deadhide_WriteTannersLedger,
+        StaticModel = Book,
+        WorldStaticModel = BookClosedGround,
+        Tags = base:magazine,
     }
 }

@@ -1,0 +1,19 @@
+/*
+    Deadhide 0.1.0: the Corpse Tanner, a profession that skins the dead and wears them. Its id is declared in
+    media/registries.lua. It starts with Mimicry 2, Butchering 2 and Tailoring 1 (XPBoosts) and knows the recipes of
+    the trade (GrantedRecipes; anyone else learns them from Deadhide.TannersLedger).
+    Cost < 0 gives points to spend on traits; the game's occupations range from -8 (veteran) to 8 (unemployed).
+*/
+module Deadhide
+{
+    character_profession_definition deadhide:corpsetanner
+    {
+        CharacterProfession = deadhide:corpsetanner,
+        Cost = -4,
+        UIName = UI_prof_Deadhide_CorpseTanner,
+        UIDescription = UI_profdesc_Deadhide_CorpseTanner,
+        IconPathName = profession_tailor,
+        XPBoosts = Deadhide_Mimicry=2;Butchering=2;Tailoring=1,
+        GrantedRecipes = Deadhide_CutFreshHideMask;Deadhide_CutFreshHidePoncho;Deadhide_TanZombieHide;Deadhide_DryZombieHide;Deadhide_SewHideMask;Deadhide_SewHidePoncho;Deadhide_WriteTannersLedger,
+    }
+}

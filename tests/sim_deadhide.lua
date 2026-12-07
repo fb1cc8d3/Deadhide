@@ -42,12 +42,23 @@ Player.__index = Player
 local function player(x, y, opts)
     opts = opts or {}
     return setmetatable({ class = "IsoPlayer", x = x, y = y, worn = opts.worn or {}, level = opts.level or 0,
-        running = false, sprinting = false, sneaking = false, isLocal = opts.isLocal ~= false, dead = false }, Player)
+        running = false, sprinting = false, sneaking = false, isLocal = opts.isLocal ~= false, dead = false,
+        outside = opts.outside, wet = opts.wet or 0 }, Player)
 end
+-- worn items: full type names; they are "Clothing" with the player's `wet` (0 to 100) as their wetness
 function Player:getWornItems()
-    local worn = self.worn
+    local worn, wet = self.worn, self.wet
     return { size = function() return #worn end,
-        get = function(_, i) local t = worn[i + 1]; return { getItem = function() return { getFullType = function() return t end } end } end }
+        get = function(_, i)
+            local t = worn[i + 1]
+            local item = { class = "Clothing", getFullType = function() return t end,
+                getWetness = function() return wet end }
+            return { getItem = function() return item end }
+        end }
+end
+function Player:getCurrentSquare()
+    local outside = self.outside == true
+    return { isOutside = function() return outside end }
 end
 function Player:getPerkLevel(p) if p == PERK then return self.level end return 0 end
 function Player:isLocalPlayer() return self.isLocal end
@@ -122,6 +133,12 @@ local function newGame(side, sandbox)
     env.isClient = function() return side == "client" end
     env.isServer = function() return false end
     env.getTimestampMs = function() return g.time end
+    g.rain = 0
+    env.getClimateManager = function() return { getRainIntensity = function() return g.rain end } end
+    g.sent = {}
+    env.sendClientCommand = function(pl, module, command, args)
+        table.insert(g.sent, { player = pl, module = module, command = command, args = args })
+    end
     local gameTime = { getRealworldSecondsSinceLastUpdate = function() return 1 / FPS end }
     env.getGameTime = function() return gameTime end
     env.instanceof = function(o, cls) return type(o) == "table" and o.class == cls end
@@ -527,6 +544,69 @@ do
     for i = 1, 20 do if near(zs[i].firstAct, 3.25, 0.15) then early = early + 1 end end
     check("20 zombies: each charges at its own 3.25 s", early == 20, early)
     check("a latecomer counts from its own first look", late == nil, late)
+end
+
+-- 18. fresh pieces: a longer hesitation (FreshBonus 1.3), a shorter "seen at once" distance
+do
+    local g = newGame("solo")
+    local p = player(0, 0, { worn = { "Deadhide.FreshHideMask", "Deadhide.FreshHidePoncho" }, level = 10 })
+    local s = g.Deadhide.settings(p)
+    check("fresh: power 1.3", near(s.power, 1.3, 1e-6), s.power)
+    check("fresh: hesitation 7.8 s at level 10", near(s.hesitation, 7.8, 1e-6), s.hesitation)
+    check("fresh: seen at once under 1.2 tiles", s.near < 1.2 and s.near >= 0.5, s.near)
+    local z = addZombie(g, zombie(8, 0))
+    run(g, p, 7.6)
+    check("fresh: still hesitating at 7.6 s", z.firstAct == nil, z.firstAct)
+    run(g, p, 0.5)
+    check("fresh: charges at about 7.8 s", near(z.firstAct, 7.8, 0.15), z.firstAct)
+    local mixed = g.Deadhide.settings(player(0, 0, { worn = { "Deadhide.FreshHideMask", "Deadhide.HidePoncho" } }))
+    check("fresh mask + tanned poncho: power 1.15", near(mixed.power, 1.15, 1e-6), mixed.power)
+end
+
+-- 19. one mask and one poncho count, even with more pieces worn; the hood down counts the same
+do
+    local g = newGame("solo")
+    local two = g.Deadhide.settings(player(0, 0, { worn = { "Deadhide.HideMask", "Deadhide.HidePonchoDOWN",
+        "Deadhide.HidePoncho" } }))
+    check("two ponchos: power still 1", near(two.power, 1.0, 1e-6), two.power)
+    local down = g.Deadhide.settings(player(0, 0, { worn = { "Deadhide.HidePonchoDOWN" } }))
+    check("hood down: half", near(down.power, 0.5, 1e-6), down.power)
+    local best = g.Deadhide.settings(player(0, 0, { worn = { "Deadhide.HidePoncho", "Deadhide.FreshHidePonchoDOWN" } }))
+    check("two ponchos: the better one counts", near(best.power, 0.65, 1e-6), best.power)
+end
+
+-- 20. rain: a soaked piece loses half its share (RainWeakening 0.5); rain counts outdoors only
+do
+    local g = newGame("solo")
+    g.rain = 1
+    local out = g.Deadhide.settings(player(0, 0, { worn = BOTH, level = 10, outside = true }))
+    check("rain outdoors: power 0.5", near(out.power, 0.5, 1e-6), out.power)
+    check("rain outdoors: hesitation 3 s", near(out.hesitation, 3.0, 1e-6), out.hesitation)
+    local inside = g.Deadhide.settings(player(0, 0, { worn = BOTH, level = 10, outside = false }))
+    check("rain, indoors and dry: full power", near(inside.power, 1.0, 1e-6), inside.power)
+    local wetInside = g.Deadhide.settings(player(0, 0, { worn = BOTH, level = 10, outside = false, wet = 50 }))
+    check("indoors, pieces half wet: power 0.75", near(wetInside.power, 0.75, 1e-6), wetInside.power)
+    g.rain = 0.2
+    local drizzle = g.Deadhide.settings(player(0, 0, { worn = BOTH, outside = true, wet = 60 }))
+    check("drizzle on pieces 60 % wet: the wetter counts (0.7)", near(drizzle.power, 0.7, 1e-6), drizzle.power)
+    local g2 = newGame("solo", { RainWeakening = 0 })
+    g2.rain = 1
+    local off = g2.Deadhide.settings(player(0, 0, { worn = BOTH, outside = true }))
+    check("rain weakening 0: no effect", near(off.power, 1.0, 1e-6), off.power)
+end
+
+-- 21. Mimicry XP: one hesitation per zombie, reported in batches (multiplayer: to the server)
+do
+    local g = newGame("client")
+    local p = player(0, 0, { worn = BOTH, level = 10 })
+    for i = 1, 3 do addZombie(g, zombie(8 + i, 0)) end
+    run(g, p, 4)
+    local n = 0
+    for _, m in ipairs(g.sent) do
+        if m.module == "Deadhide" and m.command == "slip" and m.player == p then n = n + m.args.n end
+    end
+    check("slip XP: one report per hesitating zombie (3)", n == 3, n)
+    check("slip XP: batched (at most 2 messages in 4 s)", #g.sent <= 2, #g.sent)
 end
 
 print(string.format("\n%d PASS, %d FAIL", pass, fail))

@@ -1,21 +1,20 @@
 # Deadhide (Peau-Morte)
 
-Version 0.0.1 (prototype) - un mod Project Zomboid **Build 42**. *[English version](README.md)*
+Version 0.1.0 - un mod Project Zomboid **Build 42**. *[English version](README.md)*
 
 Dépecez les morts, tannez leur peau et portez-la : les zombies hésitent avant de charger. Un nouveau métier et une
 compétence à part.
 
 ![Combien de temps un zombie hésite, selon le niveau de Mimétisme](docs/images/hesitation.fr.svg)
 
-> **Prototype.** Cette version ne contient que le camouflage : les deux pièces, la compétence Mimétisme et
-> l'hésitation des zombies. Le métier de Tanneur de cadavres, le dépeçage, le tannage, le livre de compétence et
-> l'aspect propre des pièces arrivent dans la prochaine version.
+> Les pièces gardent pour l'instant les modèles et les icônes du jeu : leur aspect propre arrive dans la prochaine
+> version.
 
 ## Ce que fait le mod
 
-Portez le **Masque en peau de mort** et le **Poncho en peau de mort**. Un zombie qui vous repère ne charge pas tout de
-suite : il s'arrête et vous regarde. S'il vous regarde assez longtemps, il charge comme d'habitude. Si vous sortez de
-sa vue, il vous oublie, d'une demi-seconde de regard par seconde.
+Portez un masque et un poncho taillés dans la peau des morts. Un zombie qui vous repère ne charge pas tout de suite :
+il s'arrête et vous regarde. S'il vous regarde assez longtemps, il charge comme d'habitude. Si vous sortez de sa vue,
+il vous oublie, d'une demi-seconde de regard par seconde.
 
 | Niveau de Mimétisme | Masque et poncho | Une seule pièce | Vu tout de suite à moins de |
 |---|---|---|---|
@@ -23,31 +22,67 @@ sa vue, il vous oublie, d'une demi-seconde de regard par seconde.
 | 5 | 3,25 s | 1,6 s | 2,1 cases (une pièce : 2,55) |
 | 10 | 6 s | 3 s | 1,2 case (une pièce : 2,1) |
 
+Deux façons de s'habiller :
+
+- **En peau fraîche**, vite fait : 30 % de camouflage en plus. Mais la pièce pourrit en 2 jours et demi et vous rend
+  malade tant que vous la portez.
+- **En peau tannée**, plus long à faire : la pièce dure.
+
 ## Comment obtenir les pièces
 
-Les pièces n'ont encore ni recette ni butin : le dépeçage et le tannage arrivent dans la prochaine version.
+1. **Dépecer** : clic droit sur un cadavre de zombie avec un couteau de boucherie (couteau de cuisine, de chasse…),
+   « Dépecer le cadavre ». Vous gagnez une **Peau de mort fraîche** (parfois deux, plus souvent avec la Boucherie) et
+   un **Cerveau de zombie**, et un peu de sang sur vos vêtements. Un cadavre ne se dépèce qu'une fois.
+2. **Pièces fraîches** (menu d'artisanat, près d'un plan de travail) : avec un couteau tranchant ou des ciseaux,
+   *Tailler un masque en peau de mort fraîche* (1 peau) ou *Tailler un poncho en peau de mort fraîche* (2 peaux). La
+   pièce a l'âge de la peau : une peau vieille d'un jour donne une pièce qui pourrit un jour plus tôt.
+3. **Pièces tannées** :
+   - le tanin de cervelle se fait avec la recette du jeu, qui accepte le cerveau de zombie ;
+   - *Tanner une peau de mort* au **tonneau de tanin** du jeu donne une peau tannée humide (et le bol revient) ;
+   - *Sécher une peau de mort* sur le **séchoir moyen** du jeu, aussi longtemps que le cuir moyen du jeu ;
+   - avec du fil épais, une aiguille et des ciseaux ou un couteau, *Coudre un masque en peau de mort* (1 peau tannée)
+     ou *Coudre un poncho en peau de mort* (3 peaux tannées).
 
-- **En solo** : lancez le jeu en mode debug, faites apparaître `Deadhide.HideMask` et `Deadhide.HidePoncho` depuis la
-  liste des objets, puis réglez le niveau de Mimétisme dans le panneau des compétences.
-- **Sur un serveur**, un administrateur tape les commandes du jeu : `/additem "nom" Deadhide.HideMask`,
-  `/additem "nom" Deadhide.HidePoncho` et `/addxp "nom" Deadhide_Mimicry=11000`.
+Ces sept recettes s'apprennent. Le métier de **Tanneur de cadavres** les connaît dès le départ. Les autres
+personnages les apprennent dans **Le registre du tanneur de cadavres** :
+
+| Où | Chance par meuble |
+|---|---|
+| Boucheries (étagères) | ≈ 7,8 % |
+| Magasins de chasse, de camping et de pêche (comptoirs, étagères) | ≈ 7,8 % |
+| Merceries et ateliers de couture | ≈ 3,9 % |
+| Librairies (rayon plein air) | ≈ 3,9 % |
+| Bibliothèques | ≈ 2 % |
+| Maisons : greniers, placards, garages, salons | ≈ 0,8 % |
+
+Un tanneur peut aussi en écrire un avec un crayon ou un stylo, dans un carnet ou un journal.
 
 ## Dans le jeu
 
-- Portez les deux pièces pour l'hésitation complète ; une seule pièce en donne la moitié.
+- **Tanneur de cadavres** : coûte 4 points (comme mécanicien). Mimétisme 2, Boucherie 2, Couture 1 et les sept
+  recettes.
+- Portez les deux pièces pour l'hésitation complète ; une seule pièce en donne la moitié. Les pièces fraîches
+  comptent 30 % de plus.
+- **Pièces fraîches** : leur état baisse avec le temps, puis elles tombent en lambeaux (« … est tombé en lambeaux »).
+  Portées, chacune rend malade comme 3 cadavres autour de vous, selon l'option du jeu « Impact des cadavres en
+  décomposition sur la santé » (rien si elle est sur « Aucun »). Un masque qui filtre l'odeur des cadavres en
+  protège.
+- **Pluie** : une pièce mouillée, ou la pluie qui vous tombe dessus dehors, perd jusqu'à la moitié de son camouflage.
 - **Accroupi**, le regard d'un zombie compte pour 0,6 : 10 s au lieu de 6 au niveau 10.
 - **Pas d'hésitation** si vous courez, sprintez, frappez ou tirez pendant qu'il vous regarde, ni si vous êtes trop
   près. Un zombie qui vous a vu vous trahir, ou que vous avez frappé, devient un **témoin** : il charge aussitôt et
   voit à travers la peau pendant 2 minutes.
-- Un zombie déjà en train d'attaquer n'est jamais touché.
-- Comme tout masque ou chapeau du jeu, le masque peut **tomber** quand un zombie vous frappe à la tête.
+- Chaque zombie qui hésite devant vous donne de l'expérience de **Mimétisme** (2 par défaut, 60 par heure au plus).
+- Un zombie déjà en train d'attaquer n'est jamais touché. Comme tout masque du jeu, le masque peut **tomber** quand un
+  zombie vous frappe à la tête.
 
 Options du serveur (page *Deadhide*) :
-- activer ou non le mod ;
-- la distance « vu tout de suite » et l'hésitation aux niveaux 0 et 10 ;
-- la vitesse d'oubli ;
-- le facteur accroupi ;
-- la durée de mémoire d'un témoin.
+- le camouflage, la distance « vu tout de suite », l'hésitation aux niveaux 0 et 10, la vitesse d'oubli, le facteur
+  accroupi, la mémoire des témoins, le multiplicateur d'expérience ;
+- le bonus et la durée des pièces fraîches, la maladie qu'elles donnent ;
+- l'effet de la pluie ;
+- l'expérience par hésitation et son plafond par heure ;
+- la fréquence du registre dans le butin (0 : jamais).
 
 ## Comment ça marche
 
@@ -63,32 +98,49 @@ avec les numéros de ligne du code du jeu, est en tête de `lua/client/Deadhide_
 - Quand il charge, le zombie se met en marche aussitôt. Derrière un mur, une porte ou une fenêtre, il passe dans
   l'état de recherche de chemin du jeu, qui enfonce la porte et enjambe la fenêtre.
 
+Le reste passe par les mécanismes du jeu :
+
+- le dépeçage est une action chronométrée comme la boucherie des animaux ;
+- le tannage et le séchage sont des recettes de leurs stations (`Tags = TanLeather` et `DryLeatherMedium`) ;
+- la maladie est la maladie des cadavres du jeu (`CharacterStat.FOOD_SICKNESS`) ;
+- le métier est un `character_profession_definition` avec ses recettes (`GrantedRecipes`), et le registre est un
+  livre qui enseigne des recettes (`LearnedRecipes`).
+
 ## Multijoueur
 
-- **Qui fait quoi** : le cerveau d'un zombie tourne dans le jeu du joueur qu'il poursuit (le serveur le lui confie).
-  - Le camouflage tourne dans le jeu de chaque joueur (`lua/client`). Il ne change que les zombies de ce jeu, et
-    seulement pour ses propres joueurs, dont il connaît le niveau.
-  - Rien ne passe par le réseau.
-  - Le serveur garde la compétence : l'expérience donnée avec `addXp` arrive bien chez le joueur.
+- **Qui fait quoi** :
+  - Le serveur décide de tout ce qui compte. Il exécute le dépeçage, qui marque le cadavre pour tous et crée les
+    objets, et les recettes. Il fait pourrir les pièces fraîches toutes les 10 minutes de jeu et donne la maladie
+    chaque minute de jeu. Il donne l'expérience de Mimétisme, plafonnée par heure.
+  - Le camouflage tourne dans le jeu de chaque joueur (`lua/client`). Il ne change que les zombies que ce jeu
+    conduit, et seulement pour ses propres joueurs. Le jeu signale au serveur les hésitations toutes les 3 secondes
+    pour l'expérience, et le serveur vérifie ce qu'il reçoit.
+  - Les messages du serveur nomment l'objet dans la langue du joueur : un serveur dédié n'a pas les traductions des
+    mods.
 - Un zombie ne peut repérer un joueur que dans le jeu de ce joueur (`IsoPlayer.updateLOS`). Si le jeu d'un autre
   joueur prend le zombie pendant qu'il hésite, le zombie perd de vue le joueur camouflé. Il devient alors plus
   difficile à trouver, jamais plus facile.
-- **Essayé sur le banc de pz-modkit** (7 décembre 2026, jeu 42.22.2) :
-  - en solo : niveaux 0, 5 et 10, témoins ;
-  - sur serveur dédié à deux joueurs : niveaux 2 et 10, avec le second joueur à côté du zombie, puis caché derrière
-    lui ;
-  - en partie hébergée : joueur dans une maison, zombie derrière une fenêtre.
-
-  Chaque hésitation est tombée à 0,03 s près du tableau, sans aucune erreur Lua.
+- **Essayé sur le banc de pz-modkit** (7 décembre 2026, jeu 42.22.2), sans aucune erreur Lua :
+  - en solo : dépeçage, les cinq recettes faites à la main, tannage au tonneau, séchage lancé au séchoir, lecture et
+    écriture du registre, pourriture, maladie, pluie, butin du registre ;
+  - sur serveur dédié à deux joueurs : métier choisi à la création, dépeçage par le second joueur (cadavre marqué
+    chez tous), masque frais daté chez le joueur, camouflage et expérience, maladie, pourriture et retrait du masque
+    vu par l'autre joueur ;
+  - en partie hébergée : métier de l'hôte, pourriture avec le message traduit, camouflage et expérience de l'hôte.
+- ⏳ Pas encore vu : la fin d'un séchage (7 jours de jeu), le tannage et le séchage en multijoueur (mêmes recettes et
+  stations du jeu qu'en solo).
 
 ## Tests
 
-- `lua tests/sim_deadhide.lua` : une partie simulée dans l'ordre réel des images. Ses 50 vérifications couvrent :
+- `lua tests/sim_deadhide.lua` : une partie simulée dans l'ordre réel des images. Ses 67 vérifications couvrent :
   - les niveaux, les pièces, la distance, la position accroupie ;
   - les témoins et l'oubli ;
   - le zombie possédé en multijoueur, les murs et les zombies réutilisés ;
+  - les pièces fraîches, la pluie, l'expérience par hésitation ;
   - 20 zombies à la fois.
-- pz-modkit : `lint_mod`, `check_translations`, `check_kahlua` ne signalent aucune erreur.
+- `lua tests/sim_server.lua` (45 vérifications) : la pourriture, la maladie, l'expérience et son plafond, les
+  cadavres qui se dépècent, en solo et sur serveur.
+- pz-modkit : `lint_mod`, `check_translations` et `check_kahlua` ne signalent aucune erreur.
 
 ## Installation
 
@@ -101,6 +153,7 @@ avec les numéros de ligne du code du jeu, est en tête de `lua/client/Deadhide_
 - Version du jeu : Build 42 (42.22 ou plus récent).
 - Identifiant (Mod ID) : `Deadhide`. Aucun mod requis.
 - Les mods qui changent le ciblage des zombies ou leur drapeau « inutile » peuvent entrer en conflit.
+- Bandits (mod de PNJ) : pas encore essayé.
 
 ## Sources
 
@@ -110,11 +163,12 @@ Lu dans le jeu installé (42.22.2), seulement les noms (aucun code du jeu n'est 
 - le multijoueur : `NetworkZombieManager.canSpotted` et `updateAuth` (qui possède un zombie, qui peut repérer qui) ;
 - l'arrêt et la marche : `IsoTrap` (piège à fumée), `ZombieIdleState`, `WalkTowardState`, `PathFindState` ;
 - les zombies réutilisés : `VirtualZombieManager.reuseZombie`, `IsoZombie.resetForReuse` ;
-- les masques qui tombent : `IsoGameCharacter.helmetFallFromWornItems`.
+- les masques qui tombent : `IsoGameCharacter.helmetFallFromWornItems` ;
+- la maladie des cadavres : `BodyDamage.UpdateIllness` ; le tannage et le séchage : les stations
+  `TanninBarrel` et `DryingRackMedium` (`entity_leather_prep.txt`) ; l'artisanat : `ISHandcraftAction.lua`.
 
-Outils : [pz-modkit](https://github.com/fb1cc8d3) 0.4.5 (`lua_api`, `lint_mod`, `check_translations`,
-`check_kahlua`, le banc multijoueur). Les deux pièces gardent les modèles et les icônes du jeu jusqu'à la prochaine
-version.
+Outils : [pz-modkit](https://github.com/fb1cc8d3) 0.4.6 (`lua_api`, `find_recipe`, `where_to_find`, `lint_mod`,
+`check_translations`, `check_kahlua`, le banc multijoueur, sa page web).
 
 ## Signaler un bug
 
@@ -123,5 +177,5 @@ Ouvrez une « issue » sur ce dépôt avec la version du jeu, solo ou serveur, e
 
 ## Crédits et droits
 
-- fb1cc8d3 : code et conception. Fait avec pz-modkit 0.4.5 (squelette, vérification de l'API, lint, banc multijoueur).
+- fb1cc8d3 : code et conception. Fait avec pz-modkit 0.4.6 (vérification de l'API, lint, banc multijoueur).
 - Tous droits réservés. Project Zomboid et ses ressources appartiennent à The Indie Stone.
