@@ -15,5 +15,5 @@
 	<m_Masks>15</m_Masks>
 	<m_MasksFolder>media/textures/Clothes/Poncho/Masks_Down</m_MasksFolder>
 	<m_UnderlayMasksFolder>media/textures/Clothes/Poncho/Masks_Down</m_UnderlayMasksFolder>
-	<textureChoices>clothes\poncho\poncho_tarp</textureChoices>
+	<textureChoices>Clothes\Deadhide\Deadhide_Poncho_Tanned</textureChoices>
 </clothingItem>

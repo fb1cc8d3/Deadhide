@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.0 (7 December 2026)
+
+Ready for the Steam Workshop: the pieces get their own look, the mod speaks seven more languages, and the whole
+tanning line is tried in multiplayer.
+
+- **Own look** (version A of the comparison page: grey dead skin, crude black cross stitches): textures of the fresh
+  and tanned mask and poncho, on the game's hockey mask and poncho models; on the ground they keep their texture.
+  Icons of the nine items and of the Corpse Tanner profession. Made by scripts (`dev/visuals/`), from the game's
+  models and UV layout, without copying the game's textures.
+- **Languages**: Spanish (also Mexico, Chile and Argentina), Brazilian Portuguese, Russian and Simplified Chinese,
+  with the game's own words for its skills, stations and items.
+- The "Fresh pieces last" option now says what the code does: counted from the skinning of the hide. The French
+  label of the hourly XP cap names Mimicry.
+- **Steam Workshop** page (`mod/workshop.txt`), banner, square picture and icon.
+- **Tried on the pz-modkit bench** (game 42.22.2): the end of a drying in single player (the tanned hide came out
+  after 129 in-game hours, game sped up), and in multiplayer, on a dedicated server, a Corpse Tanner tanning at the
+  barrel and drying on the rack until the tanned hide comes out, then taking it (the same count in the player's game
+  and on the server); the textures and icons in game, worn and on the ground.
+
 ## 0.1.0 (7 December 2026)
 
 The trade of the Corpse Tanner: skin the dead, wear their hide fresh or tan it, and teach it to others.

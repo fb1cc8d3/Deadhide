@@ -21,7 +21,7 @@
     "Sandbox_Deadhide_FreshBonus": "Fresh piece bonus",
     "Sandbox_Deadhide_FreshBonus_tooltip": "A fresh piece counts this many times a tanned one (1.3: the hesitation is 30 %% longer with a fresh mask and poncho).",
     "Sandbox_Deadhide_FreshDays": "Fresh pieces last (days)",
-    "Sandbox_Deadhide_FreshDays_tooltip": "Days before a fresh mask or poncho rots away, counted from when it is first carried.",
+    "Sandbox_Deadhide_FreshDays_tooltip": "Days before a fresh mask or poncho rots away, counted from when its hide was taken from the corpse.",
     "Sandbox_Deadhide_FreshSickness": "Fresh pieces make you sick (corpses)",
     "Sandbox_Deadhide_FreshSickness_tooltip": "Each worn fresh piece makes you as sick as this many corpses around you (0: not at all). The game's option Decaying Corpse Health Impact counts as for real corpses, and a mask that protects from corpses protects from them.",
     "Sandbox_Deadhide_RainWeakening": "Rain weakening",

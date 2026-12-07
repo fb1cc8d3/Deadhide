@@ -1,5 +1,5 @@
 /*
-    Deadhide 0.1.0: the hide of the dead, from the corpse to the worn piece.
+    Deadhide 0.2.0: the hide of the dead, from the corpse to the worn piece.
 
         zombie corpse --(skin it: knife, right-click; lua/shared/Deadhide_SkinAction.lua)--> ZombieHide + ZombieBrain
         ZombieHide --(cut, Deadhide_Recipes.txt)--> FreshHideMask / FreshHidePoncho: worn at once, they rot
@@ -10,7 +10,7 @@
     The camouflage reads the worn pieces in Deadhide.PIECES (lua/shared/Deadhide_Shared.lua). Every clothing item
     names its own ClothingItem (media/clothing/clothingItems/Deadhide_*.xml, listed in media/fileGuidTable.xml): a
     ClothingItem name maps to one item only, so borrowing the game's would turn the game's item into this one.
-    Icons and textures are the game's for now (Hat_HockeyMask_Hide, PonchoTarp): their own come with the chosen look.
+    Their textures are the mod's own (media/textures/Clothes/Deadhide), on the game's models (hockey mask, poncho).
 */
 module Deadhide
 {
@@ -28,7 +28,7 @@ module Deadhide
         ItemType = base:food,
         CantEat = true,
         Weight = 1.5,
-        Icon = LeatherHide_Crude,
+        Icon = Deadhide_ZombieHide,
         WorldStaticModel = Leather_Crude_Medium,
         DaysFresh = 1,
         DaysTotallyRotten = 3,
@@ -42,7 +42,7 @@ module Deadhide
         ItemType = base:food,
         CantEat = true,
         Weight = 0.2,
-        Icon = BrainLarge,
+        Icon = Deadhide_ZombieBrain,
         WorldStaticModel = AnimalBrain,
         DaysFresh = 2,
         DaysTotallyRotten = 4,
@@ -57,7 +57,7 @@ module Deadhide
         DisplayCategory = Material,
         ItemType = base:normal,
         Weight = 1.5,
-        Icon = LeatherHide_CrudeTainted,
+        Icon = Deadhide_ZombieHide_TanWet,
         WorldStaticModel = Leather_CrudeTainted_Medium,
         Tooltip = Tooltip_Leather_DryingRack,
     }
@@ -67,7 +67,7 @@ module Deadhide
         DisplayCategory = Material,
         ItemType = base:normal,
         Weight = 1.0,
-        Icon = LeatherHide_CrudeTainted,
+        Icon = Deadhide_ZombieHide_Tan,
         WorldStaticModel = Leather_CrudeTainted_Medium,
         Tooltip = Tooltip_Deadhide_ZombieHideTan,
     }
@@ -81,7 +81,7 @@ module Deadhide
     {
         DisplayCategory = Clothing,
         ItemType = base:clothing,
-        Icon = Mask_Hide,
+        Icon = Deadhide_FreshHideMask,
         BloodLocation = Head,
         BodyLocation = base:maskeyes,
         ClothingItem = Deadhide_FreshHideMask,
@@ -100,7 +100,7 @@ module Deadhide
     {
         DisplayCategory = Clothing,
         ItemType = base:clothing,
-        Icon = RainPoncho_Crafted_Tarp,
+        Icon = Deadhide_FreshHidePoncho,
         BloodLocation = Shirt;Neck;FullHelmet;ShortsShort,
         BodyLocation = base:jackethat,
         ClothingExtraSubmenu = UpHoodie,
@@ -122,7 +122,7 @@ module Deadhide
     {
         DisplayCategory = Clothing,
         ItemType = base:clothing,
-        Icon = RainPoncho_Crafted_Tarp,
+        Icon = Deadhide_FreshHidePoncho,
         BloodLocation = Shirt;ShortsShort,
         BodyLocation = base:jacket_down,
         ClothingExtraSubmenu = DownHoodie,
@@ -146,7 +146,7 @@ module Deadhide
     {
         DisplayCategory = Clothing,
         ItemType = base:clothing,
-        Icon = Mask_Hide,
+        Icon = Deadhide_HideMask,
         BloodLocation = Head,
         BodyLocation = base:maskeyes,
         CanHaveHoles = true,
@@ -166,7 +166,7 @@ module Deadhide
     {
         DisplayCategory = Clothing,
         ItemType = base:clothing,
-        Icon = RainPoncho_Crafted_Tarp,
+        Icon = Deadhide_HidePoncho,
         BloodLocation = Shirt;Neck;FullHelmet;ShortsShort,
         BodyLocation = base:jackethat,
         ClothingExtraSubmenu = UpHoodie,
@@ -188,7 +188,7 @@ module Deadhide
     {
         DisplayCategory = Clothing,
         ItemType = base:clothing,
-        Icon = RainPoncho_Crafted_Tarp,
+        Icon = Deadhide_HidePoncho,
         BloodLocation = Shirt;ShortsShort,
         BodyLocation = base:jacket_down,
         ClothingExtraSubmenu = DownHoodie,
@@ -217,7 +217,7 @@ module Deadhide
         DisplayCategory = RecipeResource,
         ItemType = base:literature,
         Weight = 0.5,
-        Icon = Book,
+        Icon = Deadhide_TannersLedger,
         BoredomChange = -10,
         StressChange = 5,
         LearnedRecipes = Deadhide_CutFreshHideMask;Deadhide_CutFreshHidePoncho;Deadhide_TanZombieHide;Deadhide_DryZombieHide;Deadhide_SewHideMask;Deadhide_SewHidePoncho;Deadhide_WriteTannersLedger,

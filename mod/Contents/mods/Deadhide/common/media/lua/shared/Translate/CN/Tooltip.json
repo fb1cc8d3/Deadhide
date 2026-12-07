@@ -1,0 +1,9 @@
+{
+    "Tooltip_Deadhide_ZombieHide": "几天内就会腐烂. 在单宁鞣制桶中用脑鞣鞣制它, 或者用它裁切出新鲜的面具或雨披.",
+    "Tooltip_Deadhide_ZombieBrain": "在碗中与水混合可制成脑鞣, 和动物大脑一样.",
+    "Tooltip_Deadhide_ZombieHideTan": "可以用它缝制面具 (1张皮) 或雨披 (3张皮).",
+    "Tooltip_Deadhide_Fresh": "新鲜: 僵尸更容易把你当成同类, 但它几天内就会腐烂, 穿戴期间还会让你生病.",
+    "Tooltip_Deadhide_Tanned": "面具和雨披一起穿戴时, 僵尸会在扑向你之前犹豫. 潮湿时效果减弱.",
+    "Tooltip_Deadhide_AlreadySkinned": "已经剥过皮了.",
+    "Tooltip_Deadhide_NeedBlade": "你需要一把能屠宰的刀刃: 刀, 剁肉刀或斧头."
+}

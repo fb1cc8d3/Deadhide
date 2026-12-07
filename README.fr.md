@@ -1,20 +1,25 @@
 # Deadhide (Peau-Morte)
 
-Version 0.1.0 - un mod Project Zomboid **Build 42**. *[English version](README.md)*
+<img src="docs/images/banniere.fr.png" width="100%" alt="Deadhide : un Tanneur de cadavres en masque et poncho de peau morte, un zombie qui s'arrête et le fixe, les objets du mod">
+
+Version 0.2.0 - un mod Project Zomboid **Build 42**. *[English version](README.md)*
 
 Dépecez les morts, tannez leur peau et portez-la : les zombies hésitent avant de charger. Un nouveau métier et une
 compétence à part.
 
-![Combien de temps un zombie hésite, selon le niveau de Mimétisme](docs/images/hesitation.fr.svg)
+![Dans le jeu : un zombie s'arrête à quelques pas d'un Tanneur de cadavres en masque et poncho de peau morte](docs/images/in-game-hesitation.png)
 
-> Les pièces gardent pour l'instant les modèles et les icônes du jeu : leur aspect propre arrive dans la prochaine
-> version.
+| Pièces tannées | Pièces fraîches | Les objets |
+|---|---|---|
+| ![Un personnage en masque et poncho tannés, dans le jeu](docs/images/in-game-tanned.png) | ![Un personnage en masque et poncho frais, dans le jeu](docs/images/in-game-fresh.png) | ![Les icônes des objets du mod et du Tanneur de cadavres](docs/images/icons.png) |
 
 ## Ce que fait le mod
 
 Portez un masque et un poncho taillés dans la peau des morts. Un zombie qui vous repère ne charge pas tout de suite :
 il s'arrête et vous regarde. S'il vous regarde assez longtemps, il charge comme d'habitude. Si vous sortez de sa vue,
 il vous oublie, d'une demi-seconde de regard par seconde.
+
+![Combien de temps un zombie hésite, selon le niveau de Mimétisme](docs/images/hesitation.fr.svg)
 
 | Niveau de Mimétisme | Masque et poncho | Une seule pièce | Vu tout de suite à moins de |
 |---|---|---|---|
@@ -38,8 +43,10 @@ Deux façons de s'habiller :
    pièce a l'âge de la peau : une peau vieille d'un jour donne une pièce qui pourrit un jour plus tôt.
 3. **Pièces tannées** :
    - le tanin de cervelle se fait avec la recette du jeu, qui accepte le cerveau de zombie ;
-   - *Tanner une peau de mort* au **tonneau de tanin** du jeu donne une peau tannée humide (et le bol revient) ;
-   - *Sécher une peau de mort* sur le **séchoir moyen** du jeu, aussi longtemps que le cuir moyen du jeu ;
+   - *Tanner une peau de mort* au **tonneau de tanin** du jeu donne une **Peau de mort tannée humide** (et le bol
+     revient) ;
+   - *Sécher une peau de mort* sur le **séchoir moyen** du jeu en fait une **Peau de mort tannée**, aussi longtemps
+     que le cuir moyen du jeu ;
    - avec du fil épais, une aiguille et des ciseaux ou un couteau, *Coudre un masque en peau de mort* (1 peau tannée)
      ou *Coudre un poncho en peau de mort* (3 peaux tannées).
 
@@ -55,7 +62,8 @@ personnages les apprennent dans **Le registre du tanneur de cadavres** :
 | Bibliothèques | ≈ 2 % |
 | Maisons : greniers, placards, garages, salons | ≈ 0,8 % |
 
-Un tanneur peut aussi en écrire un avec un crayon ou un stylo, dans un carnet ou un journal.
+Un tanneur peut aussi en écrire un, *Écrire le registre du tanneur de cadavres*, avec un crayon ou un stylo, dans un
+carnet ou un journal.
 
 ## Dans le jeu
 
@@ -77,12 +85,13 @@ Un tanneur peut aussi en écrire un avec un crayon ou un stylo, dans un carnet o
   zombie vous frappe à la tête.
 
 Options du serveur (page *Deadhide*) :
-- le camouflage, la distance « vu tout de suite », l'hésitation aux niveaux 0 et 10, la vitesse d'oubli, le facteur
-  accroupi, la mémoire des témoins, le multiplicateur d'expérience ;
-- le bonus et la durée des pièces fraîches, la maladie qu'elles donnent ;
-- l'effet de la pluie ;
-- l'expérience par hésitation et son plafond par heure ;
-- la fréquence du registre dans le butin (0 : jamais).
+- *Camouflage*, *Vitesse d'oubli*, *Accroupi*, *Mémoire des témoins (secondes)*, *Multiplicateur d'XP de Mimétisme* ;
+- *Vu d'office à moins de (cases), niveau 0*, *Vu d'office à moins de (cases), niveau 10* ;
+- *Hésitation (secondes), niveau 0*, *Hésitation (secondes), niveau 10* ;
+- *Bonus des pièces fraîches*, *Durée des pièces fraîches (jours)*, *Les pièces fraîches rendent malade (cadavres)* ;
+- *Effet de la pluie* ;
+- *XP de Mimétisme par hésitation* et *XP de Mimétisme par heure, au plus* ;
+- *Registre dans le butin* (0 : jamais trouvé).
 
 ## Comment ça marche
 
@@ -104,7 +113,11 @@ Le reste passe par les mécanismes du jeu :
 - le tannage et le séchage sont des recettes de leurs stations (`Tags = TanLeather` et `DryLeatherMedium`) ;
 - la maladie est la maladie des cadavres du jeu (`CharacterStat.FOOD_SICKNESS`) ;
 - le métier est un `character_profession_definition` avec ses recettes (`GrantedRecipes`), et le registre est un
-  livre qui enseigne des recettes (`LearnedRecipes`).
+  livre qui enseigne des recettes (`LearnedRecipes`) ;
+- les pièces sont les modèles du masque de hockey et du poncho du jeu, avec les textures du mod. Chaque pièce a son
+  propre vêtement (`media/clothing/clothingItems`, listé dans `media/fileGuidTable.xml`) : le masque en peau et le
+  poncho en bâche du jeu restent intacts. Les scripts qui ont peint les textures et les icônes sont dans
+  `dev/visuals/`.
 
 ## Multijoueur
 
@@ -127,8 +140,10 @@ Le reste passe par les mécanismes du jeu :
     chez tous), masque frais daté chez le joueur, camouflage et expérience, maladie, pourriture et retrait du masque
     vu par l'autre joueur ;
   - en partie hébergée : métier de l'hôte, pourriture avec le message traduit, camouflage et expérience de l'hôte.
-- ⏳ Pas encore vu : la fin d'un séchage (7 jours de jeu), le tannage et le séchage en multijoueur (mêmes recettes et
-  stations du jeu qu'en solo).
+- **Le tannage complet** (banc de pz-modkit 0.4.7, jeu accéléré 40 fois) : la fin d'un séchage en solo (la peau tannée
+  est sortie après 129 heures de jeu), et sur serveur dédié un Tanneur de cadavres qui tanne une peau au tonneau (peau
+  et tanin consommés, peau humide et bol rendus, le même inventaire dans son jeu et sur le serveur) puis la sèche au
+  séchoir jusqu'à la peau tannée, puis la retire (une peau tannée dans son jeu et sur le serveur).
 
 ## Tests
 
@@ -140,7 +155,8 @@ Le reste passe par les mécanismes du jeu :
   - 20 zombies à la fois.
 - `lua tests/sim_server.lua` (45 vérifications) : la pourriture, la maladie, l'expérience et son plafond, les
   cadavres qui se dépècent, en solo et sur serveur.
-- pz-modkit : `lint_mod`, `check_translations` et `check_kahlua` ne signalent aucune erreur.
+- pz-modkit 0.4.7 : `lint_mod`, `check_translations`, `translation_coverage` et `check_kahlua` ne signalent aucune
+  erreur.
 
 ## Installation
 
@@ -152,6 +168,8 @@ Le reste passe par les mécanismes du jeu :
 
 - Version du jeu : Build 42 (42.22 ou plus récent).
 - Identifiant (Mod ID) : `Deadhide`. Aucun mod requis.
+- Langues : anglais, français, espagnol (aussi Mexique, Chili et Argentine), portugais du Brésil, russe, chinois
+  simplifié.
 - Les mods qui changent le ciblage des zombies ou leur drapeau « inutile » peuvent entrer en conflit.
 - Bandits (mod de PNJ) : pas encore essayé.
 
@@ -167,7 +185,7 @@ Lu dans le jeu installé (42.22.2), seulement les noms (aucun code du jeu n'est 
 - la maladie des cadavres : `BodyDamage.UpdateIllness` ; le tannage et le séchage : les stations
   `TanninBarrel` et `DryingRackMedium` (`entity_leather_prep.txt`) ; l'artisanat : `ISHandcraftAction.lua`.
 
-Outils : [pz-modkit](https://github.com/fb1cc8d3) 0.4.6 (`lua_api`, `find_recipe`, `where_to_find`, `lint_mod`,
+Outils : [pz-modkit](https://github.com/fb1cc8d3) 0.4.7 (`lua_api`, `find_recipe`, `where_to_find`, `lint_mod`,
 `check_translations`, `check_kahlua`, le banc multijoueur, sa page web).
 
 ## Signaler un bug
@@ -177,5 +195,7 @@ Ouvrez une « issue » sur ce dépôt avec la version du jeu, solo ou serveur, e
 
 ## Crédits et droits
 
-- fb1cc8d3 : code et conception. Fait avec pz-modkit 0.4.6 (vérification de l'API, lint, banc multijoueur).
+- fb1cc8d3 : code et conception. Fait avec pz-modkit 0.4.7 (vérification de l'API, lint, banc multijoueur).
+- Bannière, image du Workshop et icône : faites avec les modèles, animations et tuiles du jeu ; lettres en Oswald,
+  Noto Sans, Eater et Bebas Neue (SIL Open Font License 1.1).
 - Tous droits réservés. Project Zomboid et ses ressources appartiennent à The Indie Stone.

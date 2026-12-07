@@ -1,19 +1,25 @@
 # Deadhide
 
-Version 0.1.0 - a Project Zomboid **Build 42** mod. *[Version française](README.fr.md)*
+<img src="docs/images/banniere.png" width="100%" alt="Deadhide: a Corpse Tanner in a dead hide mask and poncho, a zombie that stops and stares, the mod's items">
+
+Version 0.2.0 - a Project Zomboid **Build 42** mod. *[Version française](README.fr.md)*
 
 Skin the dead, tan their hide and wear it: zombies hesitate before they charge. A new profession and a skill of its
 own.
 
-![How long a zombie hesitates, by Mimicry level](docs/images/hesitation.svg)
+![In game: a zombie stops a few steps away from a Corpse Tanner in a dead hide mask and poncho](docs/images/in-game-hesitation.png)
 
-> The pieces keep the game's models and icons for now: their own look comes in the next version.
+| Tanned pieces | Fresh pieces | The items |
+|---|---|---|
+| ![A character in the tanned mask and poncho, in game](docs/images/in-game-tanned.png) | ![A character in the fresh mask and poncho, in game](docs/images/in-game-fresh.png) | ![The icons of the mod's items and of the Corpse Tanner](docs/images/icons.png) |
 
 ## What it does
 
 Wear a mask and a poncho cut from the hide of the dead. A zombie that spots you does not charge at once: it stops and
 looks at you. If it looks long enough, it charges as usual. If you leave its sight, it forgets you, half a second of
 its look for each second.
+
+![How long a zombie hesitates, by Mimicry level](docs/images/hesitation.svg)
 
 | Mimicry level | Mask and poncho | One piece | Seen at once closer than |
 |---|---|---|---|
@@ -37,8 +43,9 @@ Two ways to dress:
    a piece that rots one day sooner.
 3. **Tanned pieces**:
    - brain tan comes from the game's recipe, which takes the zombie brain;
-   - *Tan Dead Hide* in the game's **tannin barrel** gives a wet tanned hide (and the bowl back);
-   - *Dry Dead Hide* on the game's **medium drying rack**, as long as the game's medium leather;
+   - *Tan Dead Hide* in the game's **tannin barrel** gives a **Wet Tanned Dead Hide** (and the bowl back);
+   - *Dry Dead Hide* on the game's **medium drying rack** turns it into a **Tanned Dead Hide**, as long as the game's
+     medium leather;
    - with heavy thread, a needle and scissors or a knife, *Sew Dead Hide Mask* (1 tanned hide) or *Sew Dead Hide
      Poncho* (3 tanned hides).
 
@@ -54,7 +61,7 @@ them from **The Corpse Tanner's Ledger**:
 | Libraries | ≈ 2 % |
 | Homes: attics, closets, garages, living rooms | ≈ 0.8 % |
 
-A tanner can also write one with a pencil or a pen, in a notebook or a journal.
+A tanner can also write one, *Write the Corpse Tanner's Ledger*, with a pencil or a pen, in a notebook or a journal.
 
 ## In game
 
@@ -73,12 +80,13 @@ A tanner can also write one with a pencil or a pen, in a notebook or a journal.
   your head.
 
 Server options (page *Deadhide*):
-- the camouflage, the "seen at once" distance, the hesitation at levels 0 and 10, how fast zombies forget, the crouch
-  factor, the witnesses' memory, the XP multiplier;
-- the bonus and the life of fresh pieces, the sickness they give;
-- the effect of rain;
-- the XP per hesitation and its cap per hour;
-- how often the ledger is found (0: never).
+- *Camouflage*, *Forgetting speed*, *Crouched*, *Witnesses remember (seconds)*, *Mimicry XP multiplier*;
+- *Seen at once within (tiles), level 0*, *Seen at once within (tiles), level 10*;
+- *Hesitation (seconds), level 0*, *Hesitation (seconds), level 10*;
+- *Fresh piece bonus*, *Fresh pieces last (days)*, *Fresh pieces make you sick (corpses)*;
+- *Rain weakening*;
+- *Mimicry XP per hesitation* and *Mimicry XP per hour, at most*;
+- *Ledger loot* (0: never found).
 
 ## How it works
 
@@ -100,7 +108,10 @@ The rest goes through the game's own mechanisms:
 - tanning and drying are recipes of their stations (`Tags = TanLeather` and `DryLeatherMedium`);
 - the sickness is the game's corpse sickness (`CharacterStat.FOOD_SICKNESS`);
 - the profession is a `character_profession_definition` with its recipes (`GrantedRecipes`), and the ledger is a book
-  that teaches recipes (`LearnedRecipes`).
+  that teaches recipes (`LearnedRecipes`);
+- the pieces are the game's hockey mask and poncho models with the mod's own textures. Each piece has its own clothing
+  item (`media/clothing/clothingItems`, listed in `media/fileGuidTable.xml`), so the game's hide mask and tarp poncho
+  stay untouched. The scripts that painted the textures and icons are in `dev/visuals/`.
 
 ## Multiplayer
 
@@ -122,8 +133,10 @@ The rest goes through the game's own mechanisms:
     for all), fresh mask dated in the player's game, camouflage and XP, sickness, rot and the mask's removal seen by
     the other player;
   - hosted game: the host's profession, rot with the translated message, the host's camouflage and XP.
-- ⏳ Not seen yet: the end of a drying (7 in-game days), tanning and drying in multiplayer (the same recipes and game
-  stations as in single player).
+- **Tanning line** (pz-modkit 0.4.7 bench, game sped up 40 times): the end of a drying in single player (the tanned hide
+  came out after 129 in-game hours), and on a dedicated server a Corpse Tanner who tans a hide at the barrel (hide and
+  brain tan used, wet hide and bowl back, the same inventory in the player's game and on the server) and dries it on the
+  rack until the tanned hide comes out, then takes it (one tanned hide in the player's game and on the server).
 
 ## Tests
 
@@ -135,7 +148,7 @@ The rest goes through the game's own mechanisms:
   - 20 zombies at once.
 - `lua tests/sim_server.lua` (45 checks): rot, sickness, the XP and its cap, which corpses can be skinned, in single
   player and on a server.
-- pz-modkit: `lint_mod`, `check_translations` and `check_kahlua` report no error.
+- pz-modkit 0.4.7: `lint_mod`, `check_translations`, `translation_coverage` and `check_kahlua` report no error.
 
 ## Installation
 
@@ -147,6 +160,8 @@ The rest goes through the game's own mechanisms:
 
 - Game version: Build 42 (42.22 or newer).
 - Mod ID: `Deadhide`. No required mod.
+- Languages: English, French, Spanish (also Mexico, Chile and Argentina), Brazilian Portuguese, Russian, Simplified
+  Chinese.
 - Mods that change zombie targeting or their "useless" flag may conflict.
 - Bandits (NPC mod): not tried yet.
 
@@ -162,7 +177,7 @@ Read in the installed game (42.22.2), names only (no game code is copied into th
 - corpse sickness: `BodyDamage.UpdateIllness`; tanning and drying: the `TanninBarrel` and `DryingRackMedium`
   stations (`entity_leather_prep.txt`); crafting: `ISHandcraftAction.lua`.
 
-Tools: [pz-modkit](https://github.com/fb1cc8d3) 0.4.6 (`lua_api`, `find_recipe`, `where_to_find`, `lint_mod`,
+Tools: [pz-modkit](https://github.com/fb1cc8d3) 0.4.7 (`lua_api`, `find_recipe`, `where_to_find`, `lint_mod`,
 `check_translations`, `check_kahlua`, the multiplayer bench, its web page).
 
 ## Report a bug
@@ -172,5 +187,7 @@ Open an issue on this repository with the game version, single player or server,
 
 ## Credits and rights
 
-- fb1cc8d3: code and design. Made with pz-modkit 0.4.6 (API checks, lint, multiplayer bench).
+- fb1cc8d3: code and design. Made with pz-modkit 0.4.7 (API checks, lint, multiplayer bench).
+- Banner, Workshop picture and icon: drawn from the game's own models, animations and tiles; lettering in Oswald,
+  Noto Sans, Eater and Bebas Neue (SIL Open Font License 1.1).
 - All rights reserved. Project Zomboid and its assets belong to The Indie Stone.

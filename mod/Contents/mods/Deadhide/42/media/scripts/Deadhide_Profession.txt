@@ -12,7 +12,7 @@ module Deadhide
         Cost = -4,
         UIName = UI_prof_Deadhide_CorpseTanner,
         UIDescription = UI_profdesc_Deadhide_CorpseTanner,
-        IconPathName = profession_tailor,
+        IconPathName = profession_deadhide_corpsetanner,
         XPBoosts = Deadhide_Mimicry=2;Butchering=2;Tailoring=1,
         GrantedRecipes = Deadhide_CutFreshHideMask;Deadhide_CutFreshHidePoncho;Deadhide_TanZombieHide;Deadhide_DryZombieHide;Deadhide_SewHideMask;Deadhide_SewHidePoncho;Deadhide_WriteTannersLedger,
     }
