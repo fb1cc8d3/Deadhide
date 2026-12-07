@@ -1,0 +1,9 @@
+VERSION = 1,
+
+option Deadhide.Enabled
+{
+    type = boolean,
+    default = true,
+    page = Deadhide,
+    translation = Deadhide_Enabled,
+}

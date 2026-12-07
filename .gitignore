@@ -1,0 +1,10 @@
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.bak
+*.tmp
+.idea/
+.vscode/
+__pycache__/

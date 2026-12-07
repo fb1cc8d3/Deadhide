@@ -1,0 +1,5 @@
+version=1
+title=Deadhide
+description=Skin the dead, tan their hide and wear it: zombies hesitate before they charge. A new profession and a skill of its own.
+tags=Build 42
+visibility=unlisted
