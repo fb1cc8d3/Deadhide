@@ -80,7 +80,9 @@ carnet ou un journal.
 - **Pas d'hésitation** si vous courez, sprintez, frappez ou tirez pendant qu'il vous regarde, ni si vous êtes trop
   près. Un zombie qui vous a vu vous trahir, ou que vous avez frappé, devient un **témoin** : il charge aussitôt et
   voit à travers la peau pendant 2 minutes.
-- Chaque zombie qui hésite devant vous donne de l'expérience de **Mimétisme** (2 par défaut, 60 par heure au plus).
+- Chaque zombie qui hésite devant vous donne de l'expérience de **Mimétisme** (2 par défaut, 60 par heure au plus,
+  avant le multiplicateur de compétence du jeu : un personnage sans point de départ en Mimétisme en reçoit le quart, le
+  Tanneur de cadavres davantage).
 - Un zombie déjà en train d'attaquer n'est jamais touché. Comme tout masque du jeu, le masque peut **tomber** quand un
   zombie vous frappe à la tête.
 

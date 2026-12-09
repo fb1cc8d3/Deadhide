@@ -75,7 +75,8 @@ A tanner can also write one, *Write the Corpse Tanner's Ledger*, with a pencil o
 - **No hesitation** if you run, sprint, strike or shoot while it looks at you, or if you are too close. A zombie that
   saw you give yourself away, or that you hit, becomes a **witness**: it charges at once and sees through the hide for
   2 minutes.
-- Each zombie that hesitates before you gives **Mimicry** XP (2 by default, 60 an hour at most).
+- Each zombie that hesitates before you gives **Mimicry** XP (2 by default, 60 an hour at most, before the game's
+  skill multiplier: a character with no starting points in Mimicry gets a quarter of it, the Corpse Tanner more).
 - A zombie already attacking is never touched. Like any mask in the game, the mask can **fall off** when a zombie hits
   your head.
 
