@@ -5,12 +5,14 @@
 <text x="24" y="56" font-size="13" fill="#666666">Secondes de regard avant la charge, selon le niveau de Mimétisme (accroupi : ×1/0,6)</text>
 <line x1="64" x2="560" y1="276.0" y2="276.0" stroke="#e6e6e6" stroke-width="1"/>
 <text x="56" y="280.0" font-size="12" fill="#666666" text-anchor="end">0 s</text>
-<line x1="64" x2="560" y1="212.0" y2="212.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="56" y="216.0" font-size="12" fill="#666666" text-anchor="end">2 s</text>
-<line x1="64" x2="560" y1="148.0" y2="148.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="56" y="152.0" font-size="12" fill="#666666" text-anchor="end">4 s</text>
+<line x1="64" x2="560" y1="228.0" y2="228.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="232.0" font-size="12" fill="#666666" text-anchor="end">3 s</text>
+<line x1="64" x2="560" y1="180.0" y2="180.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="184.0" font-size="12" fill="#666666" text-anchor="end">6 s</text>
+<line x1="64" x2="560" y1="132.0" y2="132.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="136.0" font-size="12" fill="#666666" text-anchor="end">9 s</text>
 <line x1="64" x2="560" y1="84.0" y2="84.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="56" y="88.0" font-size="12" fill="#666666" text-anchor="end">6 s</text>
+<text x="56" y="88.0" font-size="12" fill="#666666" text-anchor="end">12 s</text>
 <text x="64.0" y="294" font-size="12" fill="#666666" text-anchor="middle">0</text>
 <text x="113.6" y="294" font-size="12" fill="#666666" text-anchor="middle">1</text>
 <text x="163.2" y="294" font-size="12" fill="#666666" text-anchor="middle">2</text>
@@ -23,22 +25,25 @@
 <text x="510.4" y="294" font-size="12" fill="#666666" text-anchor="middle">9</text>
 <text x="560.0" y="294" font-size="12" fill="#666666" text-anchor="middle">10</text>
 <text x="312.0" y="314" font-size="12" fill="#666666" text-anchor="middle">Niveau de Mimétisme</text>
-<polyline points="64.0,260.0 113.6,242.4 163.2,224.8 212.8,207.2 262.4,189.6 312.0,172.0 361.6,154.4 411.2,136.8 460.8,119.2 510.4,101.6 560.0,84.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="64.0" cy="260.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="72.0" y="250.0" font-size="12" fill="#191919" text-anchor="start">0,5 s</text>
-<circle cx="312.0" cy="172.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="312.0" y="162.0" font-size="12" fill="#191919" text-anchor="middle">3,25 s</text>
+<polyline points="64.0,268.0 113.6,249.6 163.2,231.2 212.8,212.8 262.4,194.4 312.0,176.0 361.6,157.6 411.2,139.2 460.8,120.8 510.4,102.4 560.0,84.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="268.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="72.0" y="258.0" font-size="12" fill="#191919" text-anchor="start">0,5 s</text>
+<circle cx="312.0" cy="176.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="312.0" y="166.0" font-size="12" fill="#191919" text-anchor="middle">6,25 s</text>
 <circle cx="560.0" cy="84.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="560.0" y="74.0" font-size="12" fill="#191919" text-anchor="middle">6 s</text>
+<text x="560.0" y="74.0" font-size="12" fill="#191919" text-anchor="middle">12 s</text>
 <circle cx="582" cy="84.0" r="4" fill="#257de0"/>
 <text x="592" y="88.0" font-size="13" fill="#191919">Masque et poncho</text>
-<polyline points="64.0,268.0 113.6,259.2 163.2,250.4 212.8,241.6 262.4,232.8 312.0,224.0 361.6,215.2 411.2,206.4 460.8,197.6 510.4,188.8 560.0,180.0" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="64.0" cy="268.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="72.0" y="286.0" font-size="12" fill="#191919" text-anchor="start">0,25 s</text>
-<circle cx="312.0" cy="224.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="312.0" y="214.0" font-size="12" fill="#191919" text-anchor="middle">1,6 s</text>
+<text x="592" y="106.0" font-size="12" fill="#666666">niveau 10 :</text>
+<text x="592" y="122.0" font-size="12" fill="#666666">invisible</text>
+<polyline points="64.0,272.0 113.6,262.8 163.2,253.6 212.8,244.4 262.4,235.2 312.0,226.0 361.6,216.8 411.2,207.6 460.8,198.4 510.4,189.2 560.0,180.0" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="272.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="72.0" y="290.0" font-size="12" fill="#191919" text-anchor="start">0,25 s</text>
+<circle cx="312.0" cy="226.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="312.0" y="216.0" font-size="12" fill="#191919" text-anchor="middle">3,1 s</text>
 <circle cx="560.0" cy="180.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="560.0" y="170.0" font-size="12" fill="#191919" text-anchor="middle">3 s</text>
+<text x="560.0" y="170.0" font-size="12" fill="#191919" text-anchor="middle">6 s</text>
 <circle cx="582" cy="180.0" r="4" fill="#f47230"/>
 <text x="592" y="184.0" font-size="13" fill="#191919">Une seule pièce</text>
-</g></svg>
+</g>
+</svg>

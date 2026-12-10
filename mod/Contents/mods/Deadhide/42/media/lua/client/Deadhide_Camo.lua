@@ -26,13 +26,16 @@
 --     one that starts walking anyway within HOLD_MS is stopped. Stopping a zombie in the path state is the last
 --     resort: PathFindState.exit sets allowRepathDelay to 0 (L99), so its next sighting asks for a walk again;
 --   * the game reuses zombie objects (VirtualZombieManager.reuseZombie, IsoZombie.resetForReuse, which gives it a
---     new online id and a new persistent outfit id): a look is kept with both ids and dropped when they change.
+--     new online id and a new persistent outfit id): a look is kept with both ids and dropped when they change
+--     (a hat knocked off only sets the outfit id's "no hat" bit: that is not a new zombie).
 -- So: each frame a zombie has a camouflaged player as its target, it has just seen that player (the game re-checks
 -- its sight every frame). This file adds that time up per zombie ("the look"). Until the look reaches the player's
 -- hesitation (Deadhide.settings), the zombie drops the player; after that it charges as usual. The look fades when
 -- the zombie no longer sees the player. Closer than the "seen at once" distance, running, sprinting, or a strike or
 -- a shot seen by the zombie: no hesitation, and a zombie that saw a give-away gesture remembers the player for a while
--- (a witness). A zombie that is attacking is never touched.
+-- (a witness). A zombie that is attacking is never touched. At level 10 with a whole set the player is invisible
+-- (Deadhide.settings): the hesitation never ends and nothing is "too close"; only running makes witnesses, and the
+-- zombie the player hits still turns on him.
 --
 -- Multiplayer: a zombie's AI runs in the game that owns it (isRemoteZombie() is false there), mostly the game of the
 -- player it chases (NetworkZombieManager.updateAuth). This file only touches the zombies this game owns, and only for
@@ -88,9 +91,17 @@ local function newLook(zombie, target, now)
         outfit = zombie:getPersistentOutfitID(), online = zombie:getOnlineID() }
 end
 
+-- The persistent outfit id gains the game's "no hat" bit (PersistentOutfits.NO_HAT_BIT, 32768) when the zombie's hat
+-- falls off, often under a strike: still the same zombie. Kahlua has no bit operators: compare the difference.
+local NO_HAT_BIT = 32768
+local function sameOutfit(a, b)
+    local d = a - b
+    return d == 0 or d == NO_HAT_BIT or d == -NO_HAT_BIT
+end
+
 -- The same zombie, not a reused object (see the top of this file).
 local function sameLife(zombie, zs)
-    return zs.outfit == zombie:getPersistentOutfitID() and zs.online == zombie:getOnlineID()
+    return sameOutfit(zs.outfit, zombie:getPersistentOutfitID()) and zs.online == zombie:getOnlineID()
 end
 
 -- The zombie charges its target. If this file made it hesitate, the game's repath delay is running and the zombie
@@ -228,7 +239,8 @@ local function onZombieUpdate(zombie)
         return   -- it saw the player give himself away: it charges
     end
     local pst = players[target]
-    if now < pst.exposedUntil or target:isRunning() or target:isSprinting() then
+    -- a strike or a shot gives a player away, unless he is invisible (level 10): then only running does
+    if (now < pst.exposedUntil and not s.invisible) or target:isRunning() or target:isSprinting() then
         zs.witnessUntil = now + Deadhide.option("WitnessSeconds") * 1000
         Camo.stats.witnesses = Camo.stats.witnesses + 1
         charge(zombie, zs, target, now)
@@ -243,7 +255,7 @@ local function onZombieUpdate(zombie)
         return   -- too close: seen at once
     end
     local weight = target:isSneaking() and Deadhide.option("SneakFactor") or 1
-    zs.look = math.min(zs.look + looked * weight, s.hesitation * 1.5)
+    zs.look = math.min(zs.look + looked * weight, s.lookCap)
     if zs.look >= s.hesitation then
         if not zs.charged then
             zs.charged = true

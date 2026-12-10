@@ -2,10 +2,10 @@
 
 <img src="docs/images/banniere.png" width="100%" alt="Deadhide, like a 1993 horror VHS cover: a Corpse Tanner in a dead hide mask by torchlight, the horde behind. They stop. They stare. Then they charge.">
 
-Version 0.2.2 - a Project Zomboid **Build 42** mod. *[Version française](README.fr.md)*
+Version 0.3.0 - a Project Zomboid **Build 42** mod. *[Version française](README.fr.md)*
 
-Skin the dead, tan their hide and wear it: zombies hesitate before they charge. A new profession and a skill of its
-own.
+Skin the dead, tan their hide and wear it: zombies hesitate before they charge, and at the top of the skill they no
+longer see you at all unless you run. A new profession and a skill of its own.
 
 ![In game: a zombie stops a few steps away from a Corpse Tanner in a dead hide mask and poncho](docs/images/in-game-hesitation.png)
 
@@ -24,8 +24,14 @@ its look for each second.
 | Mimicry level | Mask and poncho | One piece | Seen at once closer than |
 |---|---|---|---|
 | 0 | 0.5 s | 0.25 s | 3 tiles |
-| 5 | 3.25 s | 1.6 s | 2.1 tiles (one piece: 2.55) |
-| 10 | 6 s | 3 s | 1.2 tiles (one piece: 2.1) |
+| 5 | 6.25 s | 3.1 s | 2.1 tiles (one piece: 2.55) |
+| 9 | 10.85 s | 5.4 s | 1.38 tiles (one piece: 2.19) |
+| 10 | **invisible** | 6 s | never (one piece: 2.1) |
+
+**Level 10**: with the mask and the poncho, zombies no longer see you at all, even next to you. Running or sprinting
+gives you away, and the zombie you hit turns on you, that one only; a strike that hits nothing gives nothing away. Each
+piece must be in fair condition (30 % or more) and not soaked; otherwise level 10 gives a 12 s hesitation, like one
+piece gives 6 s. The server can turn invisibility off (*Invisible at level 10*).
 
 Two ways to dress:
 
@@ -71,19 +77,22 @@ A tanner can also write one, *Write the Corpse Tanner's Ledger*, with a pencil o
   makes you sick like 3 corpses around you, scaled by the game's "Decaying corpse health impact" option (nothing when
   it is "None"). A mask that filters the smell of corpses protects from it.
 - **Rain**: a wet piece, or rain falling on you outside, loses up to half of its camouflage.
-- **Crouched**, a zombie's look counts 0.6: 10 s instead of 6 at level 10.
+- **Crouched**, a zombie's look counts 0.6: 18 s instead of 10.85 at level 9.
 - **No hesitation** if you run, sprint, strike or shoot while it looks at you, or if you are too close. A zombie that
   saw you give yourself away, or that you hit, becomes a **witness**: it charges at once and sees through the hide for
-  2 minutes.
+  2 minutes. Invisible at level 10, only running gives you away, and only the zombie you hit turns on you.
 - Each zombie that hesitates before you gives **Mimicry** XP (2 by default, 60 an hour at most, before the game's
   skill multiplier: a character with no starting points in Mimicry gets a quarter of it, the Corpse Tanner more).
 - A zombie already attacking is never touched. Like any mask in the game, the mask can **fall off** when a zombie hits
-  your head.
+  your head. At level 10 that ends the invisibility: the zombies looking at you charge after the one-piece hesitation
+  (6 s), not at once.
 
 Server options (page *Deadhide*):
 - *Camouflage*, *Forgetting speed*, *Crouched*, *Witnesses remember (seconds)*, *Mimicry XP multiplier*;
 - *Seen at once within (tiles), level 0*, *Seen at once within (tiles), level 10*;
-- *Hesitation (seconds), level 0*, *Hesitation (seconds), level 10*;
+- *Hesitation (seconds), level 0*, *Hesitation (seconds), level 10* (12 s since 0.3.0: a world made before keeps its
+  saved 6 s; set it to 12 in the server's options for the new strength);
+- *Invisible at level 10* (on by default);
 - *Fresh piece bonus*, *Fresh pieces last (days)*, *Fresh pieces make you sick (corpses)*;
 - *Rain weakening*;
 - *Mimicry XP per hesitation* and *Mimicry XP per hour, at most*;
@@ -102,6 +111,10 @@ in the game's code, are at the top of `lua/client/Deadhide_Camo.lua`:
   is cancelled.
 - When it charges, the zombie starts walking at once. Behind a wall, a door or a window, it goes into the game's
   path-finding state, which breaks the door and climbs the window.
+- Invisible at level 10, the hesitation never ends and nothing is "seen at once": the zombie drops the player each time
+  it spots them, unless it is a witness (the player ran, or hit it). A look is kept for each zombie, with its online id
+  and its persistent outfit id to tell a reused zombie object; the outfit id's "no hat" bit (32768), which the game sets
+  when the zombie's hat falls off under a hit, is left out of that comparison.
 
 The rest goes through the game's own mechanisms:
 
@@ -127,6 +140,13 @@ The rest goes through the game's own mechanisms:
 - A zombie can spot a player only in that player's game (`IsoPlayer.updateLOS`). If another player's game takes the
   zombie while it hesitates, the zombie loses sight of the camouflaged player. That makes the player harder to find,
   never easier.
+- **Tried** in single player, on a dedicated server with two players and in a hosted game (details below).
+- **Good to know**: like the game's own masks, the mask often fell off when a zombie hit the player, which ends the
+  invisibility (seen in every mode).
+
+<details>
+<summary>The tests on the pz-modkit bench (7 and 10 December 2026)</summary>
+
 - **Tried on the pz-modkit bench** (7 December 2026, game 42.22.2), with no Lua error:
   - single player: skinning, the five hand recipes, tanning at the barrel, drying started on the rack, reading and
     writing the ledger, rot, sickness, rain, the ledger's loot;
@@ -144,18 +164,31 @@ The rest goes through the game's own mechanisms:
   charges), a strike or a run seen by a hesitating zombie makes it charge at once, Mimicry XP and its hourly cap,
   the whole tanning line (tanning, a full drying on a dedicated server, sewing), the ledger, and the player's
   progress kept across a server restart.
+- **Invisibility at level 10** (0.3.0, 10 December 2026, pz-modkit 0.5.84 bench, game 42.22.2), in the three modes,
+  with no error from the mod:
+  - zombies 2 to 9 tiles away, turned towards the player, never charged in 20 to 25 s, even the one next to them;
+  - running made every zombie that saw it charge; a strike in the air gave nothing away;
+  - a knife hit made the zombie hit charge and not the others, also once its hat fell off (hosted game: the game's own
+    fall; single player and hosted game: the "no hat" bit set right after the hit);
+  - the mask taken off among the zombies: they charged after the one-piece hesitation (6 s in single player), not at
+    once;
+  - level 9 measured 10.9 s; a new world gets 12 s at level 10, a world made before keeps its saved 6 s.
+
+</details>
 
 ## Tests
 
-- `lua tests/sim_deadhide.lua`: a simulated game in the real order of frames. Its 67 checks cover:
+- `lua tests/sim_deadhide.lua`: a simulated game in the real order of frames. Its 98 checks cover:
   - levels, pieces, distance, crouching;
   - witnesses and forgetting;
   - the owned zombie in multiplayer, walls and reused zombies;
   - fresh pieces, rain, XP per hesitation;
-  - 20 zombies at once.
+  - 20 zombies at once;
+  - invisibility at level 10: running, strikes and hits, the set's condition and rain, a piece taken off, a zombie's
+    hat knocked off.
 - `lua tests/sim_server.lua` (45 checks): rot, sickness, the XP and its cap, which corpses can be skinned, in single
   player and on a server.
-- pz-modkit 0.4.7: `lint_mod`, `check_translations`, `translation_coverage` and `check_kahlua` report no error.
+- pz-modkit 0.5.84: `lint_mod`, `check_translations`, `translation_coverage` and `check_kahlua` report no error.
 
 ## Installation
 

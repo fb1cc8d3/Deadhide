@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.0 (10 December 2026)
+
+A stronger camouflage: at the top of the skill, zombies no longer see you at all unless you run.
+
+- **Invisible at Mimicry 10**: with the mask and the poncho, each in fair condition (30 % or more) and not soaked,
+  zombies no longer see the player at all, even next to them. Running or sprinting gives the player away: every zombie
+  that sees it charges and remembers for 2 minutes. The zombie the player hits turns on them, that one only; a strike
+  that hits nothing gives nothing away. Losing a piece (a mask knocked off by a zombie, a poncho taken off) ends it:
+  the zombies watching then charge after the usual hesitation, not at once. New server option *Invisible at level 10*
+  (on by default), in the 9 languages.
+- **Levels 1 to 9 stronger**: the hesitation at level 10 is now 12 s instead of 6 (option *Hesitation (seconds),
+  level 10*), so 6.25 s at level 5 and 10.85 s at level 9 with both pieces, and 6 s at level 10 with one piece. A world
+  made with 0.2 keeps its saved 6 s: on a server, set the option to 12 for the new strength.
+- **Fixed**: a zombie the player hit could forget it, and hesitate again, when the hit knocked its hat off. The game
+  then sets the "no hat" bit of the zombie's persistent outfit id (32768), and the mod took it for another zombie. The
+  mod now leaves that bit out when it tells a zombie object the game reuses. Found on the bench in a hosted game; kept
+  in pz-modkit 0.5.84 (`lint_mod` `zombie-outfit-id-hat`).
+- The hesitation chart of the README is drawn by `dev/publish/hesitation_chart.py` from the defaults.
+- **Tried on the pz-modkit 0.5.84 bench** (game 42.22.2), in a dedicated server with two players, a hosted game and
+  single player, with no error from the mod: invisibility with zombies 2 to 9 tiles away, running seen, a strike in the
+  air, a knife hit with and without a fallen hat, the mask taken off among the zombies, level 9 measured at 10.9 s,
+  a new world's 12 s and an old world's 6 s.
+
 ## 0.2.2 (10 December 2026)
 
 Tried again in full before the Steam Workshop: no bug found in the mod's behaviour; one message reads better.

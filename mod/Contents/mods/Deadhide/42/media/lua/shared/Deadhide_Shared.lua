@@ -9,7 +9,7 @@
 local Deadhide = {}
 
 Deadhide.MOD_ID = "Deadhide"
-Deadhide.VERSION = "0.2.2"
+Deadhide.VERSION = "0.3.0"
 Deadhide.PERK_ID = "Deadhide_Mimicry"   -- media/perks.txt
 
 -- The worn pieces and their share of the camouflage: mask and poncho together give all of it, one piece half. A
@@ -34,7 +34,8 @@ local DEFAULTS = {
     NearTiles0 = 3.0,         -- seen at once closer than this many tiles, at level 0...
     NearTiles10 = 1.2,        -- ... and at level 10
     Hesitation0 = 0.5,        -- seconds a zombie must look at you before it charges, at level 0...
-    Hesitation10 = 6.0,       -- ... and at level 10
+    Hesitation10 = 12.0,      -- ... and at level 10 when the player is not invisible
+    InvisibleAt10 = true,     -- at level 10, a whole set makes the player invisible (Deadhide.settings)
     ForgetPerSecond = 0.5,    -- seconds of that look a zombie forgets for each second it does not see you
     SneakFactor = 0.6,        -- crouched, a zombie's look counts this much
     WitnessSeconds = 120,     -- a zombie that saw you give yourself away (run, strike, shoot) remembers you this long
@@ -150,9 +151,45 @@ function Deadhide.power(player)
     return math.min(math.max(1, Deadhide.option("FreshBonus")), power)
 end
 
+-- ---------------------------------------------------------------- level 10: invisible
+-- At level 10 a whole set (a mask and a poncho, each in fair condition) dry enough makes the player invisible to the
+-- zombies: a zombie that sees the player hesitates for good, even next to him. Running still gives the player away,
+-- and the zombie the player hits still turns on him (Deadhide_Camo.lua).
+Deadhide.INVISIBLE_POWER = 0.75       -- the set's power it needs, rain counted (pieces at most half wet by default)
+Deadhide.INVISIBLE_CONDITION = 0.3    -- the condition each piece needs, as a share of its maximum
+Deadhide.NEVER = 1e9                  -- the hesitation of an invisible player, in seconds
+
+local function conditionShare(item)
+    local ok, c, m = pcall(function() return item:getCondition(), item:getConditionMax() end)
+    if not ok or type(c) ~= "number" or type(m) ~= "number" or m <= 0 then
+        return 1
+    end
+    return c / m
+end
+
+-- True if the player wears a mask and a poncho of the mod, each in fair condition (INVISIBLE_CONDITION).
+function Deadhide.wholeSet(player)
+    local worn = player and player:getWornItems()
+    if not worn then
+        return false
+    end
+    local fair = {}
+    for i = 0, worn:size() - 1 do
+        local item = worn:get(i):getItem()
+        local piece = item and Deadhide.PIECES[item:getFullType()]
+        if piece and conditionShare(item) >= Deadhide.INVISIBLE_CONDITION then
+            fair[piece.slot] = true
+        end
+    end
+    return fair.mask == true and fair.poncho == true
+end
+
 -- What a camouflaged player gets, or nil if the player is not camouflaged (or the mod is off):
 --   near2       squared distance under which a zombie sees the player at once (no hesitation)
---   hesitation  seconds a zombie must look at the player before it charges
+--   hesitation  seconds a zombie must look at the player before it charges (NEVER when invisible)
+--   lookCap     the most look a zombie keeps: one and a half times the hesitation; 0 when invisible (a zombie that
+--               cannot see the player gathers nothing, so losing the set starts its look from zero)
+--   invisible   true at level 10 with a whole, dry enough set (see above)
 -- The level moves both from their level-0 value to their level-10 value; one piece instead of two halves the
 -- hesitation and puts the "seen at once" distance halfway back to its level-0 value. Fresh pieces (power above 1)
 -- lengthen the hesitation and shorten that distance further (never under half a tile).
@@ -171,7 +208,16 @@ function Deadhide.settings(player)
     local near = near0 + (near10 - near0) * k
     near = math.max(0.5, near + (near0 - near) * (1 - power))
     local hesitation = (hes0 + (hes10 - hes0) * k) * power
-    return { power = power, level = level, near = near, near2 = near * near, hesitation = hesitation }
+    local s = { power = power, level = level, near = near, near2 = near * near, hesitation = hesitation,
+        lookCap = hesitation * 1.5, invisible = false }
+    if level >= 10 and Deadhide.option("InvisibleAt10") ~= false and power >= Deadhide.INVISIBLE_POWER
+            and Deadhide.wholeSet(player) then
+        s.invisible = true
+        s.hesitation = Deadhide.NEVER
+        s.lookCap = 0
+        s.near, s.near2 = 0, -1   -- never "seen at once", even next to the player
+    end
+    return s
 end
 
 -- ---------------------------------------------------------------- corpses and fresh pieces

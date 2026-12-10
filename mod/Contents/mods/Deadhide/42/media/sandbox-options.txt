@@ -23,8 +23,13 @@ option Deadhide.Hesitation0
 }
 option Deadhide.Hesitation10
 {
-    type = double, min = 0.0, max = 120.0, default = 6.0,
+    type = double, min = 0.0, max = 120.0, default = 12.0,
     page = Deadhide, translation = Deadhide_Hesitation10,
+}
+option Deadhide.InvisibleAt10
+{
+    type = boolean, default = true,
+    page = Deadhide, translation = Deadhide_InvisibleAt10,
 }
 option Deadhide.ForgetPerSecond
 {

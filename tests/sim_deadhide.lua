@@ -43,16 +43,18 @@ local function player(x, y, opts)
     opts = opts or {}
     return setmetatable({ class = "IsoPlayer", x = x, y = y, worn = opts.worn or {}, level = opts.level or 0,
         running = false, sprinting = false, sneaking = false, isLocal = opts.isLocal ~= false, dead = false,
-        outside = opts.outside, wet = opts.wet or 0 }, Player)
+        outside = opts.outside, wet = opts.wet or 0, cond = opts.cond or {} }, Player)
 end
--- worn items: full type names; they are "Clothing" with the player's `wet` (0 to 100) as their wetness
+-- worn items: full type names; they are "Clothing" with the player's `wet` (0 to 100) as their wetness, and the
+-- condition given for their type in `cond` (out of 10; 10 when not given)
 function Player:getWornItems()
-    local worn, wet = self.worn, self.wet
+    local worn, wet, cond = self.worn, self.wet, self.cond
     return { size = function() return #worn end,
         get = function(_, i)
             local t = worn[i + 1]
             local item = { class = "Clothing", getFullType = function() return t end,
-                getWetness = function() return wet end }
+                getWetness = function() return wet end, getCondition = function() return cond[t] or 10 end,
+                getConditionMax = function() return 10 end }
             return { getItem = function() return item end }
         end }
 end
@@ -233,6 +235,14 @@ end
 
 local BOTH = { "Deadhide.HideMask", "Deadhide.HidePoncho" }
 
+-- The options before 0.3.0 (6 s at level 10, no invisibility): the scenarios that measure the hesitation itself use
+-- them, so that level 10 hesitates; the new defaults have scenarios of their own (22 and after).
+local function classic(t)
+    local o = { Hesitation10 = 6.0, InvisibleAt10 = false }
+    for k, v in pairs(t or {}) do o[k] = v end
+    return o
+end
+
 -- ------------------------------------------------------------------ scenarios
 -- 1. no hide: the zombie acts from the first frame after it sees you
 do
@@ -256,7 +266,7 @@ end
 
 -- 3. level 10: about 6 s, never acting before
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z = addZombie(g, zombie(8, 0))
     run(g, p, 5.8)
@@ -267,7 +277,7 @@ end
 
 -- 4. level 5 is in between (0.5 + 0.55 * 5 = 3.25 s)
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 5 })
     local z = addZombie(g, zombie(8, 0))
     run(g, p, 5)
@@ -276,7 +286,7 @@ end
 
 -- 4b. the charge sets the zombie walking at once (not when the game's repath delay runs out), and only once
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 5 })
     local z = addZombie(g, zombie(8, 0))
     run(g, p, 3.1)
@@ -289,7 +299,7 @@ end
 
 -- 4c. a witness that was hesitating is set walking at once too; a zombie that never hesitated is left to the game
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z = addZombie(g, zombie(8, 0))
     run(g, p, 1)
@@ -304,7 +314,7 @@ end
 -- 4d. multiplayer, the zombie owned by this game: it stands while it hesitates (a walking zombie could not spot the
 -- player again and would walk on to him), then charges on time
 do
-    local g = newGame("client")
+    local g = newGame("client", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z = addZombie(g, zombie(8, 0))
     run(g, p, 5.8)
@@ -318,7 +328,7 @@ end
 
 -- 4e. a wall or a door between them: pathToCharacter is not enough, the zombie is put in the path state
 do
-    local g = newGame("client")
+    local g = newGame("client", classic())
     local p = player(0, 0, { worn = BOTH, level = 0 })
     local z = addZombie(g, zombie(8, 0))
     z.blocked = true
@@ -335,7 +345,7 @@ end
 
 -- 4f. a zombie object the game reuses for another zombie (new outfit id) starts with no look
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z = addZombie(g, zombie(8, 0))
     run(g, p, 6.5)
@@ -350,7 +360,7 @@ end
 
 -- 5. one piece only: half the hesitation
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = { "Deadhide.HidePoncho" }, level = 10 })
     local z = addZombie(g, zombie(8, 0))
     run(g, p, 5)
@@ -359,14 +369,14 @@ end
 
 -- 6. too close: seen at once (level 10, both pieces: 1.2 tiles; level 0: 3 tiles)
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z1 = addZombie(g, zombie(1.0, 0))
     local z2 = addZombie(g, zombie(2.0, 0))
     run(g, p, 1)
     check("level 10: seen at once at 1 tile", z1.firstAct ~= nil and z1.firstAct <= 3 / FPS, z1.firstAct)
     check("level 10: hesitates at 2 tiles", z2.firstAct == nil, z2.firstAct)
-    local g0 = newGame("solo")
+    local g0 = newGame("solo", classic())
     local p0 = player(0, 0, { worn = BOTH, level = 0 })
     local z3 = addZombie(g0, zombie(2.5, 0))
     run(g0, p0, 0.3)
@@ -375,7 +385,7 @@ end
 
 -- 7. crouched: the look counts 0.6, so 6 / 0.6 = 10 s at level 10
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     p.sneaking = true
     local z = addZombie(g, zombie(8, 0))
@@ -385,7 +395,7 @@ end
 
 -- 8. running: every zombie that sees it is a witness and acts at once, and keeps seeing through the hide afterwards
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z = addZombie(g, zombie(8, 0))
     p.running = true
@@ -400,7 +410,7 @@ end
 
 -- 9. a strike seen by a zombie: it becomes a witness; a zombie that did not see it still hesitates
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z1 = addZombie(g, zombie(8, 0))
     local z2 = addZombie(g, zombie(-8, 0, { sees = false }))
@@ -416,7 +426,7 @@ end
 
 -- 10. the zombie you hit: a witness, even if it was not looking at you
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z = addZombie(g, zombie(4, 0, { sees = false }))
     run(g, p, 1)
@@ -429,7 +439,7 @@ end
 
 -- 11. forgetting: after it charged and lost you for long, a zombie hesitates again; after a short break it does not
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z = addZombie(g, zombie(8, 0))
     run(g, p, 6.5)
@@ -451,7 +461,7 @@ end
 
 -- 12. the useless flag: set for one frame only, and a zombie that was already useless stays useless
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z = addZombie(g, zombie(8, 0))
     local maxRun, runLen = 0, 0
@@ -461,13 +471,13 @@ do
         maxRun = math.max(maxRun, runLen)
     end
     check("useless: never more than one frame in a row", maxRun <= 1, maxRun)
-    local g2 = newGame("solo")
+    local g2 = newGame("solo", classic())
     local z2 = addZombie(g2, zombie(8, 0, { useless = true }))
     z2.target = player(0, 0, { worn = BOTH, level = 10 })
     frame(g2, nil)
     frame(g2, nil)
     check("useless: a zombie useless before stays useless", z2.useless == true)
-    local g3 = newGame("solo")
+    local g3 = newGame("solo", classic())
     local p3 = player(0, 0, { worn = BOTH, level = 10 })
     local z3 = addZombie(g3, zombie(8, 0))
     run(g3, p3, 1)
@@ -477,17 +487,17 @@ end
 
 -- 13. multiplayer client: a zombie another game moves, and another game's player, are left alone
 do
-    local g = newGame("client")
+    local g = newGame("client", classic())
     local mine = player(0, 0, { worn = BOTH, level = 10 })
     local other = player(0, 0, { worn = BOTH, level = 10, isLocal = false })
     local zr = addZombie(g, zombie(8, 0, { remote = true }))
     run(g, mine, 1)
     check("client: a remote zombie is not touched", zr.firstAct ~= nil and zr.firstAct <= 3 / FPS, zr.firstAct)
-    local g2 = newGame("client")
+    local g2 = newGame("client", classic())
     local zo = addZombie(g2, zombie(8, 0))
     run(g2, other, 1)
     check("client: another game's player is not handled here", zo.firstAct ~= nil and zo.firstAct <= 3 / FPS, zo.firstAct)
-    local g3 = newGame("client")
+    local g3 = newGame("client", classic())
     local zl = addZombie(g3, zombie(8, 0))
     run(g3, mine, 1)
     check("client: its own zombie hesitates", zl.firstAct == nil, zl.firstAct)
@@ -495,7 +505,7 @@ end
 
 -- 14. a zombie that is attacking is never dropped
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z = addZombie(g, zombie(8, 0))
     z.attacking = true
@@ -505,12 +515,12 @@ end
 
 -- 15. options: camouflage off, and other values
 do
-    local g = newGame("solo", { Enabled = false })
+    local g = newGame("solo", classic({ Enabled = false }))
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z = addZombie(g, zombie(8, 0))
     run(g, p, 0.5)
     check("option off: the zombie acts at once", z.firstAct ~= nil and z.firstAct <= 3 / FPS, z.firstAct)
-    local g2 = newGame("solo", { Hesitation10 = 2.0, NearTiles10 = 5.0 })
+    local g2 = newGame("solo", classic({ Hesitation10 = 2.0, NearTiles10 = 5.0 }))
     local p2 = player(0, 0, { worn = BOTH, level = 10 })
     local zfar = addZombie(g2, zombie(8, 0))
     local zclose = addZombie(g2, zombie(4, 0))
@@ -521,7 +531,7 @@ end
 
 -- 16. taking the hide off: the next sighting is a plain one
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     local z = addZombie(g, zombie(8, 0))
     run(g, p, 1)
@@ -533,7 +543,7 @@ end
 
 -- 17. many zombies: each has its own look
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = BOTH, level = 5 })
     local zs = {}
     for i = 1, 20 do zs[i] = addZombie(g, zombie(4 + i, 0)) end
@@ -548,7 +558,7 @@ end
 
 -- 18. fresh pieces: a longer hesitation (FreshBonus 1.3), a shorter "seen at once" distance
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local p = player(0, 0, { worn = { "Deadhide.FreshHideMask", "Deadhide.FreshHidePoncho" }, level = 10 })
     local s = g.Deadhide.settings(p)
     check("fresh: power 1.3", near(s.power, 1.3, 1e-6), s.power)
@@ -565,7 +575,7 @@ end
 
 -- 19. one mask and one poncho count, even with more pieces worn; the hood down counts the same
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     local two = g.Deadhide.settings(player(0, 0, { worn = { "Deadhide.HideMask", "Deadhide.HidePonchoDOWN",
         "Deadhide.HidePoncho" } }))
     check("two ponchos: power still 1", near(two.power, 1.0, 1e-6), two.power)
@@ -577,7 +587,7 @@ end
 
 -- 20. rain: a soaked piece loses half its share (RainWeakening 0.5); rain counts outdoors only
 do
-    local g = newGame("solo")
+    local g = newGame("solo", classic())
     g.rain = 1
     local out = g.Deadhide.settings(player(0, 0, { worn = BOTH, level = 10, outside = true }))
     check("rain outdoors: power 0.5", near(out.power, 0.5, 1e-6), out.power)
@@ -589,7 +599,7 @@ do
     g.rain = 0.2
     local drizzle = g.Deadhide.settings(player(0, 0, { worn = BOTH, outside = true, wet = 60 }))
     check("drizzle on pieces 60 % wet: the wetter counts (0.7)", near(drizzle.power, 0.7, 1e-6), drizzle.power)
-    local g2 = newGame("solo", { RainWeakening = 0 })
+    local g2 = newGame("solo", classic({ RainWeakening = 0 }))
     g2.rain = 1
     local off = g2.Deadhide.settings(player(0, 0, { worn = BOTH, outside = true }))
     check("rain weakening 0: no effect", near(off.power, 1.0, 1e-6), off.power)
@@ -597,7 +607,7 @@ end
 
 -- 21. Mimicry XP: one hesitation per zombie, reported in batches (multiplayer: to the server)
 do
-    local g = newGame("client")
+    local g = newGame("client", classic())
     local p = player(0, 0, { worn = BOTH, level = 10 })
     for i = 1, 3 do addZombie(g, zombie(8 + i, 0)) end
     run(g, p, 4)
@@ -607,6 +617,145 @@ do
     end
     check("slip XP: one report per hesitating zombie (3)", n == 3, n)
     check("slip XP: batched (at most 2 messages in 4 s)", #g.sent <= 2, #g.sent)
+end
+
+-- 22. the new defaults (0.3.0): the hesitation grows to 12 s at level 10, so about 10.85 s at level 9
+do
+    local g = newGame("solo")
+    local p = player(0, 0, { worn = BOTH, level = 9 })
+    local z = addZombie(g, zombie(8, 0))
+    run(g, p, 10.6)
+    check("level 9: still hesitating at 10.6 s", z.firstAct == nil, z.firstAct)
+    run(g, p, 1)
+    check("level 9: charges at about 10.85 s", near(z.firstAct, 10.85, 0.15), z.firstAct)
+    local s5 = g.Deadhide.settings(player(0, 0, { worn = BOTH, level = 5 }))
+    check("level 5: 6.25 s", near(s5.hesitation, 6.25, 1e-6), s5.hesitation)
+    check("level 9: not invisible", s5.invisible == false and
+        g.Deadhide.settings(player(0, 0, { worn = BOTH, level = 9 })).invisible == false)
+end
+
+-- 23. level 10 with mask and poncho: invisible. A zombie looking for a minute never charges, even next to the player,
+-- crouched or not; it is never left walking toward the player
+do
+    local g = newGame("solo")
+    local p = player(0, 0, { worn = BOTH, level = 10 })
+    local s = g.Deadhide.settings(p)
+    check("level 10: invisible", s.invisible == true, s.invisible)
+    local zfar = addZombie(g, zombie(8, 0))
+    local zclose = addZombie(g, zombie(0.8, 0))
+    run(g, p, 60)
+    check("invisible: a zombie at 8 tiles never charges in a minute", zfar.firstAct == nil, zfar.firstAct)
+    check("invisible: a zombie next to the player never charges", zclose.firstAct == nil, zclose.firstAct)
+    check("invisible: the far zombie did not come closer", zfar.closest > 7.9, zfar.closest)
+    p.sneaking = true
+    run(g, p, 5)
+    check("invisible, crouched: still nothing", zfar.firstAct == nil and zclose.firstAct == nil)
+end
+
+-- 24. invisible: running gives the player away (every zombie that sees it charges and remembers)
+do
+    local g = newGame("client")
+    local p = player(0, 0, { worn = BOTH, level = 10 })
+    local z = addZombie(g, zombie(8, 0))
+    run(g, p, 3)
+    check("invisible: hesitating before the run", z.firstAct == nil, z.firstAct)
+    p.running = true
+    run(g, p, 0.3)
+    check("invisible, running: seen at once", z.firstAct ~= nil and z.firstAct <= 3 + 3 / FPS, z.firstAct)
+    p.running = false
+    local before = z.acted
+    run(g, p, 3)
+    check("invisible: the witness keeps chasing after the run", z.acted - before >= 3 * FPS - 2, z.acted - before)
+    local g2 = newGame("solo")
+    local p2 = player(0, 0, { worn = BOTH, level = 10 })
+    local z2 = addZombie(g2, zombie(8, 0))
+    run(g2, p2, 1)
+    p2.sprinting = true
+    run(g2, p2, 0.2)
+    check("invisible, sprinting: seen at once", z2.firstAct ~= nil, z2.firstAct)
+end
+
+-- 25. invisible: a strike makes no witness, but the zombie the player hits turns on him
+do
+    local g = newGame("solo")
+    local p = player(0, 0, { worn = BOTH, level = 10 })
+    local zlook = addZombie(g, zombie(8, 0))
+    local zhit = addZombie(g, zombie(1, 0, { sees = false }))
+    run(g, p, 2)
+    fire(g, "OnPlayerAttackFinished", p, nil)
+    fire(g, "OnWeaponHitCharacter", p, zhit, nil, 0.5)
+    zhit.sees = true
+    run(g, p, 3)
+    check("invisible, strike seen: the zombie looking still does not charge", zlook.firstAct == nil, zlook.firstAct)
+    check("invisible: the zombie hit charges", zhit.firstAct ~= nil and zhit.firstAct < 2.2, zhit.firstAct)
+    check("invisible: no witness from the strike alone", g.Camo.stats.witnesses == 0, g.Camo.stats.witnesses)
+end
+
+-- 26. invisibility needs the whole set, dry enough, in fair condition, and the option
+do
+    local g = newGame("solo")
+    local one = g.Deadhide.settings(player(0, 0, { worn = { "Deadhide.HidePoncho" }, level = 10 }))
+    check("one piece at level 10: not invisible, 6 s", one.invisible == false and near(one.hesitation, 6.0, 1e-6),
+        one.hesitation)
+    local zone = addZombie(g, zombie(8, 0))
+    run(g, player(0, 0, { worn = { "Deadhide.HideMask" }, level = 10 }), 7)
+    check("mask only at level 10: charges at about 6 s", near(zone.firstAct, 6.0, 0.15), zone.firstAct)
+    g.rain = 1
+    local soaked = g.Deadhide.settings(player(0, 0, { worn = BOTH, level = 10, outside = true }))
+    check("heavy rain outdoors: not invisible, 6 s", soaked.invisible == false and near(soaked.hesitation, 6.0, 1e-6),
+        soaked.hesitation)
+    local half = g.Deadhide.settings(player(0, 0, { worn = BOTH, level = 10, outside = false, wet = 50 }))
+    check("pieces half wet, indoors: still invisible", half.invisible == true, half.power)
+    g.rain = 0
+    local torn = g.Deadhide.settings(player(0, 0, { worn = BOTH, level = 10, cond = { ["Deadhide.HidePoncho"] = 2 } }))
+    check("poncho in poor condition (2/10): not invisible", torn.invisible == false, torn.invisible)
+    local fair = g.Deadhide.settings(player(0, 0, { worn = BOTH, level = 10, cond = { ["Deadhide.HidePoncho"] = 3 } }))
+    check("poncho at 3/10: invisible", fair.invisible == true, fair.invisible)
+    local fresh = g.Deadhide.settings(player(0, 0, { worn = { "Deadhide.FreshHideMask", "Deadhide.FreshHidePonchoDOWN" },
+        level = 10 }))
+    check("fresh set, hood down: invisible", fresh.invisible == true, fresh.invisible)
+    local g2 = newGame("solo", { InvisibleAt10 = false })
+    local off = g2.Deadhide.settings(player(0, 0, { worn = BOTH, level = 10 }))
+    check("option off: not invisible, 12 s", off.invisible == false and near(off.hesitation, 12.0, 1e-6), off.hesitation)
+end
+
+-- 27. losing invisibility (the poncho taken off): the zombies watching charge after the usual hesitation, not at once
+do
+    local g = newGame("solo")
+    local p = player(0, 0, { worn = BOTH, level = 10 })
+    local z = addZombie(g, zombie(8, 0))
+    run(g, p, 30)
+    check("invisible for 30 s: no charge", z.firstAct == nil, z.firstAct)
+    p.worn = { "Deadhide.HideMask" }
+    run(g, p, 1)
+    check("poncho off: not at once (no look gathered while invisible)", z.firstAct == nil, z.firstAct)
+    run(g, p, 6.5)
+    check("poncho off: charges after its own hesitation (about 6 s)", z.firstAct ~= nil and z.firstAct > 35.5
+        and z.firstAct < 37, z.firstAct)
+end
+
+-- 28. the zombie you hit loses its hat: the game sets the "no hat" bit of its outfit id (NO_HAT_BIT, 32768). Still the
+-- same zombie: it stays a witness (seen on the bench, hosted game: a knife strike knocked the hat off, and the hit
+-- zombie went back to hesitating)
+do
+    local g = newGame("solo")
+    local p = player(0, 0, { worn = BOTH, level = 10 })
+    local z = addZombie(g, zombie(1.2, 0))
+    run(g, p, 2)
+    check("hat: invisible, the zombie next to the player does not charge", z.firstAct == nil, z.firstAct)
+    fire(g, "OnWeaponHitCharacter", p, z, nil, 0.5)
+    z.outfit = z:getPersistentOutfitID() + 32768   -- the hat falls off
+    g.time = g.time + 2000
+    run(g, p, 0.5)
+    check("hat knocked off: the hit zombie still charges", z.firstAct ~= nil, z.firstAct)
+    local look = g.Camo.lookOf(z)
+    check("hat knocked off: still a witness", look ~= nil and look.witnessUntil > g.time, look and look.witnessUntil)
+    -- another zombie reusing the object (another outfit) is still a new zombie (set up as in 4f)
+    z.sees, z.target, z.spottedLast, z.bonus = false, nil, nil, 0
+    run(g, p, 2)
+    z.outfit, z.walking, z.x, z.y, z.firstAct, z.sees = z.outfit + 7, false, 1.2, 0, nil, true
+    run(g, p, 3)
+    check("reused object (another outfit): a new zombie, no charge while invisible", z.firstAct == nil, z.firstAct)
 end
 
 print(string.format("\n%d PASS, %d FAIL", pass, fail))

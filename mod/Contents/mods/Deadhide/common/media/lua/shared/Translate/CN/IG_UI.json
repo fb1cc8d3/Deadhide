@@ -1,6 +1,6 @@
 {
     "IGUI_perks_Deadhide_Mimicry": "拟态",
-    "IGUI_perks_Deadhide_Mimicry_Description": "穿着死者的皮时, 冒充成死者中的一员. 等级越高, 僵尸在扑过来之前犹豫得越久, 你也能在它立刻发现你之前靠得更近.",
+    "IGUI_perks_Deadhide_Mimicry_Description": "穿着死者的皮时, 冒充成死者中的一员. 等级越高, 僵尸在扑过来之前犹豫得越久, 你也能在它立刻发现你之前靠得更近. 等级 10 时, 穿着面具和雨披, 僵尸完全看不到你, 除非你奔跑.",
     "IGUI_Deadhide_Skinning": "剥皮",
     "IGUI_Deadhide_FellApart": "%1 已经腐烂殆尽."
 }

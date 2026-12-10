@@ -2,10 +2,10 @@
 
 <img src="docs/images/banniere.fr.png" width="100%" alt="Deadhide, comme une jaquette de cassette VHS d'horreur de 1993 : un Tanneur de cadavres en masque de peau morte à la lueur d'une torche, la horde derrière. Ils s'arrêtent. Ils fixent. Puis ils chargent.">
 
-Version 0.2.2 - un mod Project Zomboid **Build 42**. *[English version](README.md)*
+Version 0.3.0 - un mod Project Zomboid **Build 42**. *[English version](README.md)*
 
-Dépecez les morts, tannez leur peau et portez-la : les zombies hésitent avant de charger. Un nouveau métier et une
-compétence à part.
+Dépecez les morts, tannez leur peau et portez-la : les zombies hésitent avant de charger, et au sommet de la
+compétence ils ne vous voient plus du tout, sauf si vous courez. Un nouveau métier et une compétence à part.
 
 ![Dans le jeu : un zombie s'arrête à quelques pas d'un Tanneur de cadavres en masque et poncho de peau morte](docs/images/in-game-hesitation.png)
 
@@ -24,8 +24,14 @@ il vous oublie, d'une demi-seconde de regard par seconde.
 | Niveau de Mimétisme | Masque et poncho | Une seule pièce | Vu tout de suite à moins de |
 |---|---|---|---|
 | 0 | 0,5 s | 0,25 s | 3 cases |
-| 5 | 3,25 s | 1,6 s | 2,1 cases (une pièce : 2,55) |
-| 10 | 6 s | 3 s | 1,2 case (une pièce : 2,1) |
+| 5 | 6,25 s | 3,1 s | 2,1 cases (une pièce : 2,55) |
+| 9 | 10,85 s | 5,4 s | 1,38 case (une pièce : 2,19) |
+| 10 | **invisible** | 6 s | jamais (une pièce : 2,1) |
+
+**Niveau 10** : avec le masque et le poncho, les zombies ne vous voient plus du tout, même tout près. Courir ou
+sprinter vous trahit, et le zombie que vous frappez se retourne contre vous, lui seul ; un coup qui ne touche rien ne
+vous trahit pas. Chaque pièce doit être en état correct (30 % ou plus) et pas trempée ; sinon le niveau 10 donne une
+hésitation de 12 s, comme une seule pièce donne 6 s. Le serveur peut couper l'invisibilité (*Invisible au niveau 10*).
 
 Deux façons de s'habiller :
 
@@ -76,20 +82,24 @@ carnet ou un journal.
   décomposition sur la santé » (rien si elle est sur « Aucun »). Un masque qui filtre l'odeur des cadavres en
   protège.
 - **Pluie** : une pièce mouillée, ou la pluie qui vous tombe dessus dehors, perd jusqu'à la moitié de son camouflage.
-- **Accroupi**, le regard d'un zombie compte pour 0,6 : 10 s au lieu de 6 au niveau 10.
+- **Accroupi**, le regard d'un zombie compte pour 0,6 : 18 s au lieu de 10,85 au niveau 9.
 - **Pas d'hésitation** si vous courez, sprintez, frappez ou tirez pendant qu'il vous regarde, ni si vous êtes trop
   près. Un zombie qui vous a vu vous trahir, ou que vous avez frappé, devient un **témoin** : il charge aussitôt et
-  voit à travers la peau pendant 2 minutes.
+  voit à travers la peau pendant 2 minutes. Invisible au niveau 10, seule la course vous trahit, et seul le zombie
+  que vous frappez se retourne contre vous.
 - Chaque zombie qui hésite devant vous donne de l'expérience de **Mimétisme** (2 par défaut, 60 par heure au plus,
   avant le multiplicateur de compétence du jeu : un personnage sans point de départ en Mimétisme en reçoit le quart, le
   Tanneur de cadavres davantage).
 - Un zombie déjà en train d'attaquer n'est jamais touché. Comme tout masque du jeu, le masque peut **tomber** quand un
-  zombie vous frappe à la tête.
+  zombie vous frappe à la tête. Au niveau 10, l'invisibilité s'arrête alors : les zombies qui vous regardent chargent
+  après l'hésitation d'une seule pièce (6 s), pas aussitôt.
 
 Options du serveur (page *Deadhide*) :
 - *Camouflage*, *Vitesse d'oubli*, *Accroupi*, *Mémoire des témoins (secondes)*, *Multiplicateur d'XP de Mimétisme* ;
 - *Vu d'office à moins de (cases), niveau 0*, *Vu d'office à moins de (cases), niveau 10* ;
-- *Hésitation (secondes), niveau 0*, *Hésitation (secondes), niveau 10* ;
+- *Hésitation (secondes), niveau 0*, *Hésitation (secondes), niveau 10* (12 s depuis la 0.3.0 : un monde créé avant
+  garde ses 6 s enregistrées ; mettez 12 dans les options du serveur pour la nouvelle force) ;
+- *Invisible au niveau 10* (activé par défaut) ;
 - *Bonus des pièces fraîches*, *Durée des pièces fraîches (jours)*, *Les pièces fraîches rendent malade (cadavres)* ;
 - *Effet de la pluie* ;
 - *XP de Mimétisme par hésitation* et *XP de Mimétisme par heure, au plus* ;
@@ -108,6 +118,11 @@ avec les numéros de ligne du code du jeu, est en tête de `lua/client/Deadhide_
   repérage est annulée.
 - Quand il charge, le zombie se met en marche aussitôt. Derrière un mur, une porte ou une fenêtre, il passe dans
   l'état de recherche de chemin du jeu, qui enfonce la porte et enjambe la fenêtre.
+- Invisible au niveau 10, l'hésitation ne finit jamais et rien n'est « vu tout de suite » : le zombie lâche le joueur
+  chaque fois qu'il le repère, sauf s'il est témoin (le joueur a couru, ou l'a frappé). Un regard est gardé pour chaque
+  zombie, avec son numéro en ligne et son numéro de tenue persistant pour reconnaître un objet zombie réutilisé ; le
+  bit « sans chapeau » (32768) de ce numéro, que le jeu pose quand le chapeau du zombie tombe sous un coup, est laissé
+  hors de la comparaison.
 
 Le reste passe par les mécanismes du jeu :
 
@@ -135,6 +150,13 @@ Le reste passe par les mécanismes du jeu :
 - Un zombie ne peut repérer un joueur que dans le jeu de ce joueur (`IsoPlayer.updateLOS`). Si le jeu d'un autre
   joueur prend le zombie pendant qu'il hésite, le zombie perd de vue le joueur camouflé. Il devient alors plus
   difficile à trouver, jamais plus facile.
+- **Essayé** en solo, sur serveur dédié à deux joueurs et en partie hébergée (détail ci-dessous).
+- **Bon à savoir** : comme les masques du jeu, le masque tombait souvent quand un zombie frappait le joueur, ce qui
+  met fin à l'invisibilité (vu dans chaque mode).
+
+<details>
+<summary>Les essais sur le banc de pz-modkit (7 et 10 décembre 2026)</summary>
+
 - **Essayé sur le banc de pz-modkit** (7 décembre 2026, jeu 42.22.2), sans aucune erreur Lua :
   - en solo : dépeçage, les cinq recettes faites à la main, tannage au tonneau, séchage lancé au séchoir, lecture et
     écriture du registre, pourriture, maladie, pluie, butin du registre ;
@@ -152,18 +174,31 @@ Le reste passe par les mécanismes du jeu :
   charge), un coup ou une course vus par un zombie qui hésite le font charger aussitôt, expérience de Mimétisme et son
   plafond horaire, tout le tannage (tannage, séchage complet sur serveur dédié, couture), le registre, et la
   progression du joueur gardée après un redémarrage du serveur.
+- **L'invisibilité au niveau 10** (0.3.0, 10 décembre 2026, banc de pz-modkit 0.5.84, jeu 42.22.2), dans les trois
+  modes, sans aucune erreur venant du mod :
+  - des zombies à 2 à 9 cases, tournés vers le joueur, n'ont jamais chargé en 20 à 25 s, même celui tout près ;
+  - la course a fait charger chaque zombie qui la voyait ; un coup dans le vide n'a rien trahi ;
+  - un coup de couteau a fait charger le zombie touché et pas les autres, aussi une fois son chapeau tombé (partie
+    hébergée : la chute du jeu lui-même ; solo et partie hébergée : le bit « sans chapeau » posé juste après le coup) ;
+  - le masque retiré au milieu des zombies : ils ont chargé après l'hésitation d'une seule pièce (6 s en solo), pas
+    aussitôt ;
+  - niveau 9 mesuré à 10,9 s ; un monde neuf a 12 s au niveau 10, un monde créé avant garde ses 6 s enregistrées.
+
+</details>
 
 ## Tests
 
-- `lua tests/sim_deadhide.lua` : une partie simulée dans l'ordre réel des images. Ses 67 vérifications couvrent :
+- `lua tests/sim_deadhide.lua` : une partie simulée dans l'ordre réel des images. Ses 98 vérifications couvrent :
   - les niveaux, les pièces, la distance, la position accroupie ;
   - les témoins et l'oubli ;
   - le zombie possédé en multijoueur, les murs et les zombies réutilisés ;
   - les pièces fraîches, la pluie, l'expérience par hésitation ;
-  - 20 zombies à la fois.
+  - 20 zombies à la fois ;
+  - l'invisibilité au niveau 10 : la course, les coups dans le vide et sur un zombie, l'état des pièces et la pluie,
+    une pièce retirée, le chapeau d'un zombie qui tombe.
 - `lua tests/sim_server.lua` (45 vérifications) : la pourriture, la maladie, l'expérience et son plafond, les
   cadavres qui se dépècent, en solo et sur serveur.
-- pz-modkit 0.4.7 : `lint_mod`, `check_translations`, `translation_coverage` et `check_kahlua` ne signalent aucune
+- pz-modkit 0.5.84 : `lint_mod`, `check_translations`, `translation_coverage` et `check_kahlua` ne signalent aucune
   erreur.
 
 ## Installation
