@@ -1,4 +1,5 @@
 version=1
+id=3854025981
 title=[B42] Deadhide
 description=[img]https://raw.githubusercontent.com/fb1cc8d3/Deadhide/main/docs/images/banniere.png[/img]
 description=Skin the dead, tan their hide and wear it: zombies hesitate before they charge, and at the top of the skill they no longer see you at all unless you run. A new profession, the [b]Corpse Tanner[/b], and a skill of its own, [b]Mimicry[/b].
@@ -68,4 +69,4 @@ description=[h2]Permissions[/h2]
 description=© 2026 fb1cc8d3. All rights reserved. Please do not re-upload or repack this mod.
 description=Thanks to The Indie Stone for creating Project Zomboid. This is an unofficial fan mod.
 tags=Build 42;Clothing/Armor;Items;Multiplayer;Skills;Textures
-visibility=unlisted
+visibility=public
