@@ -2,7 +2,7 @@
 
 <img src="docs/images/banniere.png" width="100%" alt="Deadhide, like a 1993 horror VHS cover: a Corpse Tanner in a dead hide mask by torchlight, the horde behind. They stop. They stare. Then they charge.">
 
-Version 0.2.1 - a Project Zomboid **Build 42** mod. *[Version française](README.fr.md)*
+Version 0.2.2 - a Project Zomboid **Build 42** mod. *[Version française](README.fr.md)*
 
 Skin the dead, tan their hide and wear it: zombies hesitate before they charge. A new profession and a skill of its
 own.
@@ -138,6 +138,12 @@ The rest goes through the game's own mechanisms:
   came out after 129 in-game hours), and on a dedicated server a Corpse Tanner who tans a hide at the barrel (hide and
   brain tan used, wet hide and bowl back, the same inventory in the player's game and on the server) and dries it on the
   rack until the tanned hide comes out, then takes it (one tanned hide in the player's game and on the server).
+- **Tried again before publication** (10 December 2026, pz-modkit 0.5.82 bench, game 42.22.2), in the three modes
+  (dedicated server with two players, hosted game, single player), with no error from the mod: profession, skinning,
+  fresh piece dated, worn down and rotting away with its message, camouflage (a level 10 zombie hesitates 6.0 s, then
+  charges), a strike or a run seen by a hesitating zombie makes it charge at once, Mimicry XP and its hourly cap,
+  the whole tanning line (tanning, a full drying on a dedicated server, sewing), the ledger, and the player's
+  progress kept across a server restart.
 
 ## Tests
 

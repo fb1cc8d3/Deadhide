@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.2 (10 December 2026)
+
+Tried again in full before the Steam Workshop: no bug found in the mod's behaviour; one message reads better.
+
+- **Message of a fresh piece that rots away**, in French, Spanish (also Mexico, Chile and Argentina) and Brazilian
+  Portuguese: the item's name came first with no article ("Masque en peau de mort fraîche est tombé en lambeaux.");
+  it now comes after the message ("Pièce tombée en lambeaux : Masque en peau de mort fraîche."). English, Russian and
+  Chinese are unchanged.
+- **Tried on the pz-modkit 0.5.82 bench** (game 42.22.2), in the three modes, with no error from the mod:
+  - dedicated server with two players: profession, skinning, fresh piece dated and rotting away (also over 135 hours
+    of game sped up), camouflage (a level 10 zombie hesitates 6.0 s, then charges), a strike and a run seen by a
+    hesitating zombie make it charge at once, Mimicry XP from hesitations and its hourly cap (60), tanning, a full
+    drying (the tanned hide came out after about 124 in-game hours), sewing a mask, the ledger read by a player
+    without the profession, and the players' profession, XP, recipes and items kept across a server restart;
+  - hosted game: profession, skinning (corpse marked on the server), fresh piece dated, worn down and rotting away
+    with its message, the host seeing the mask leave, camouflage, a strike seen, tanning, drying under way (the same
+    progress on the server and in the player's game), sewing, the ledger read by the host;
+  - single player: skinning, fresh piece dated, worn down and rotting away with its message, camouflage, a strike
+    seen, tanning, drying under way, sewing, the ledger.
+
 ## 0.2.1 (7 December 2026)
 
 - **Publication pictures**: the "1993 VHS cover" version everywhere, as chosen: the README banner (English and

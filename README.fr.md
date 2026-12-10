@@ -2,7 +2,7 @@
 
 <img src="docs/images/banniere.fr.png" width="100%" alt="Deadhide, comme une jaquette de cassette VHS d'horreur de 1993 : un Tanneur de cadavres en masque de peau morte à la lueur d'une torche, la horde derrière. Ils s'arrêtent. Ils fixent. Puis ils chargent.">
 
-Version 0.2.1 - un mod Project Zomboid **Build 42**. *[English version](README.md)*
+Version 0.2.2 - un mod Project Zomboid **Build 42**. *[English version](README.md)*
 
 Dépecez les morts, tannez leur peau et portez-la : les zombies hésitent avant de charger. Un nouveau métier et une
 compétence à part.
@@ -71,7 +71,7 @@ carnet ou un journal.
   recettes.
 - Portez les deux pièces pour l'hésitation complète ; une seule pièce en donne la moitié. Les pièces fraîches
   comptent 30 % de plus.
-- **Pièces fraîches** : leur état baisse avec le temps, puis elles tombent en lambeaux (« … est tombé en lambeaux »).
+- **Pièces fraîches** : leur état baisse avec le temps, puis elles tombent en lambeaux (« Pièce tombée en lambeaux : … »).
   Portées, chacune rend malade comme 3 cadavres autour de vous, selon l'option du jeu « Impact des cadavres en
   décomposition sur la santé » (rien si elle est sur « Aucun »). Un masque qui filtre l'odeur des cadavres en
   protège.
@@ -146,6 +146,12 @@ Le reste passe par les mécanismes du jeu :
   est sortie après 129 heures de jeu), et sur serveur dédié un Tanneur de cadavres qui tanne une peau au tonneau (peau
   et tanin consommés, peau humide et bol rendus, le même inventaire dans son jeu et sur le serveur) puis la sèche au
   séchoir jusqu'à la peau tannée, puis la retire (une peau tannée dans son jeu et sur le serveur).
+- **Réessayé avant la publication** (10 décembre 2026, banc de pz-modkit 0.5.82, jeu 42.22.2), dans les trois modes
+  (serveur dédié à deux joueurs, partie hébergée, solo), sans aucune erreur venant du mod : métier, dépeçage, pièce
+  fraîche datée, usée puis tombée en lambeaux avec son message, camouflage (au niveau 10, un zombie hésite 6,0 s puis
+  charge), un coup ou une course vus par un zombie qui hésite le font charger aussitôt, expérience de Mimétisme et son
+  plafond horaire, tout le tannage (tannage, séchage complet sur serveur dédié, couture), le registre, et la
+  progression du joueur gardée après un redémarrage du serveur.
 
 ## Tests
 
