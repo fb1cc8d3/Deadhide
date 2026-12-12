@@ -1,15 +1,12 @@
 # Changelog
 
-## 0.3.1 (12 December 2026)
+## 0.3.1 (12 décembre 2026)
 
 **Un message de multijoueur mieux gardé.** Le compte d'hésitations que le jeu du joueur envoie au serveur (XP de
 Mimétisme) était borné à 10 par message, mais rien ne limitait le rythme des messages : un client modifié pouvait en
 envoyer en boucle et atteindre le plafond horaire sans qu'aucun zombie n'ait hésité. Trouvé en relisant le code pendant
 l'audit des mods ; le jeu honnête envoie un message toutes les 3 s (`SLIP_FLUSH_MS`), donc une limite à 2 s ne change
 rien pour un joueur normal. Rien ne change dans le monde, ni en solo, ni pour une partie en cours.
-
-*Les entrées précédentes de ce journal restent en anglais ; celle-ci est en français, comme le veut la règle du
-dossier.*
 
 - **Serveur** : `Deadhide_Server.lua` refuse un message `slip` arrivé moins de 2 s après le précédent du même joueur
   (`lastSlip`, indexé par joueur, donc libéré à sa déconnexion). Le plafond horaire de 60 XP et la borne de 10 par
@@ -20,118 +17,125 @@ dossier.*
 - Hors jeu ✅ : `tests/` du dépôt, inchangés ; `lint_mod` et `check_kahlua` sans erreur.
 - En jeu ⏳ : à refaire au banc (serveur dédié, deux joueurs) pour voir l'XP de Mimétisme monter au rythme habituel.
 
-## 0.3.0 (10 December 2026)
+## 0.3.0 (10 décembre 2026)
 
-A stronger camouflage: at the top of the skill, zombies no longer see you at all unless you run.
+Un camouflage plus fort : au sommet de la compétence, les zombies ne vous voient plus du tout, sauf si vous courez.
 
-- **Invisible at Mimicry 10**: with the mask and the poncho, each in fair condition (30 % or more) and not soaked,
-  zombies no longer see the player at all, even next to them. Running or sprinting gives the player away: every zombie
-  that sees it charges and remembers for 2 minutes. The zombie the player hits turns on them, that one only; a strike
-  that hits nothing gives nothing away. Losing a piece (a mask knocked off by a zombie, a poncho taken off) ends it:
-  the zombies watching then charge after the usual hesitation, not at once. New server option *Invisible at level 10*
-  (on by default), in the 9 languages.
-- **Levels 1 to 9 stronger**: the hesitation at level 10 is now 12 s instead of 6 (option *Hesitation (seconds),
-  level 10*), so 6.25 s at level 5 and 10.85 s at level 9 with both pieces, and 6 s at level 10 with one piece. A world
-  made with 0.2 keeps its saved 6 s: on a server, set the option to 12 for the new strength.
-- **Fixed**: a zombie the player hit could forget it, and hesitate again, when the hit knocked its hat off. The game
-  then sets the "no hat" bit of the zombie's persistent outfit id (32768), and the mod took it for another zombie. The
-  mod now leaves that bit out when it tells a zombie object the game reuses. Found on the bench in a hosted game; kept
-  in pz-modkit 0.5.84 (`lint_mod` `zombie-outfit-id-hat`).
-- The hesitation chart of the README is drawn by `dev/publish/hesitation_chart.py` from the defaults.
-- **Tried on the pz-modkit 0.5.84 bench** (game 42.22.2), in a dedicated server with two players, a hosted game and
-  single player, with no error from the mod: invisibility with zombies 2 to 9 tiles away, running seen, a strike in the
-  air, a knife hit with and without a fallen hat, the mask taken off among the zombies, level 9 measured at 10.9 s,
-  a new world's 12 s and an old world's 6 s.
+- **Invisible au niveau 10 de Mimétisme** : avec le masque et le poncho, chacun en état correct (30 % ou plus) et non
+  trempés, les zombies ne voient plus le joueur du tout, même à côté. Courir ou sprinter le trahit : chaque zombie qui
+  le voit charge et s'en souvient 2 minutes. Le zombie que le joueur frappe se retourne contre lui, celui-là seul ; un
+  coup dans le vide ne trahit rien. Perdre une pièce (un masque arraché par un zombie, un poncho retiré) y met fin : les
+  zombies qui regardaient chargent alors après l'hésitation habituelle, pas tout de suite. Nouvelle option de serveur
+  *Invisible au niveau 10* (activée par défaut), dans les 9 langues.
+- **Niveaux 1 à 9 plus forts** : l'hésitation au niveau 10 passe de 6 à 12 s (option *Hésitation (secondes), niveau
+  10*), donc 6,25 s au niveau 5 et 10,85 s au niveau 9 avec les deux pièces, et 6 s au niveau 10 avec une seule pièce.
+  Un monde créé en 0.2 garde ses 6 s enregistrées : sur un serveur, réglez l'option à 12 pour la nouvelle force.
+- **Corrigé** : un zombie frappé par le joueur pouvait l'oublier, et hésiter de nouveau, quand le coup faisait tomber
+  son chapeau. Le jeu pose alors le bit « sans chapeau » de l'identifiant de tenue persistante du zombie (32768), et le
+  mod le prenait pour un autre zombie. Le mod laisse maintenant ce bit de côté quand il reconnaît un objet zombie que le
+  jeu réutilise. Trouvé au banc dans une partie hébergée ; gardé dans pz-modkit 0.5.84 (`lint_mod`
+  `zombie-outfit-id-hat`).
+- Le tableau des hésitations du README est tracé par `dev/publish/hesitation_chart.py` à partir des valeurs par défaut.
+- **Essayé au banc de pz-modkit 0.5.84** (jeu 42.22.2), en serveur dédié à deux joueurs, en partie hébergée et en solo,
+  sans erreur du mod : l'invisibilité avec des zombies à 2 à 9 cases, la course vue, un coup dans le vide, un coup de
+  couteau avec et sans chapeau tombé, le masque retiré au milieu des zombies, le niveau 9 mesuré à 10,9 s, les 12 s
+  d'un monde neuf et les 6 s d'un ancien.
 
-## 0.2.2 (10 December 2026)
+## 0.2.2 (10 décembre 2026)
 
-Tried again in full before the Steam Workshop: no bug found in the mod's behaviour; one message reads better.
+Réessai complet avant le Steam Workshop : aucun bug trouvé dans le comportement du mod ; un message se lit mieux.
 
-- **Message of a fresh piece that rots away**, in French, Spanish (also Mexico, Chile and Argentina) and Brazilian
-  Portuguese: the item's name came first with no article ("Masque en peau de mort fraîche est tombé en lambeaux.");
-  it now comes after the message ("Pièce tombée en lambeaux : Masque en peau de mort fraîche."). English, Russian and
-  Chinese are unchanged.
-- **Tried on the pz-modkit 0.5.82 bench** (game 42.22.2), in the three modes, with no error from the mod:
-  - dedicated server with two players: profession, skinning, fresh piece dated and rotting away (also over 135 hours
-    of game sped up), camouflage (a level 10 zombie hesitates 6.0 s, then charges), a strike and a run seen by a
-    hesitating zombie make it charge at once, Mimicry XP from hesitations and its hourly cap (60), tanning, a full
-    drying (the tanned hide came out after about 124 in-game hours), sewing a mask, the ledger read by a player
-    without the profession, and the players' profession, XP, recipes and items kept across a server restart;
-  - hosted game: profession, skinning (corpse marked on the server), fresh piece dated, worn down and rotting away
-    with its message, the host seeing the mask leave, camouflage, a strike seen, tanning, drying under way (the same
-    progress on the server and in the player's game), sewing, the ledger read by the host;
-  - single player: skinning, fresh piece dated, worn down and rotting away with its message, camouflage, a strike
-    seen, tanning, drying under way, sewing, the ledger.
+- **Message d'une pièce fraîche qui tombe en lambeaux**, en français, en espagnol (aussi Mexique, Chili et Argentine) et
+  en portugais du Brésil : le nom de l'objet venait d'abord, sans article (« Masque en peau de mort fraîche est tombé en
+  lambeaux. ») ; il vient maintenant après le message (« Pièce tombée en lambeaux : Masque en peau de mort fraîche. »).
+  L'anglais, le russe et le chinois ne changent pas.
+- **Essayé au banc de pz-modkit 0.5.82** (jeu 42.22.2), dans les trois modes, sans erreur du mod :
+  - serveur dédié à deux joueurs : métier, dépeçage, pièce fraîche datée et tombant en lambeaux (aussi sur plus de
+    135 heures de jeu accélérées), camouflage (un zombie de niveau 10 hésite 6,0 s, puis charge), un coup et une course
+    vus par un zombie qui hésitait le font charger aussitôt, XP de Mimétisme tirée des hésitations et son plafond
+    horaire (60), tannage, séchage complet (la peau tannée est sortie après environ 124 heures de jeu), couture d'un
+    masque, registre lu par un joueur sans le métier, et métier, XP, recettes et objets des joueurs conservés après un
+    redémarrage du serveur ;
+  - partie hébergée : métier, dépeçage (cadavre marqué sur le serveur), pièce fraîche datée, usée puis tombant en
+    lambeaux avec son message, l'hôte voyant le masque partir, camouflage, un coup vu, tannage, séchage en cours (la
+    même progression sur le serveur et dans le jeu du joueur), couture, registre lu par l'hôte ;
+  - solo : dépeçage, pièce fraîche datée, usée puis tombant en lambeaux avec son message, camouflage, un coup vu,
+    tannage, séchage en cours, couture, registre.
 
-## 0.2.1 (7 December 2026)
+## 0.2.1 (7 décembre 2026)
 
-- **Publication pictures**: the "1993 VHS cover" version everywhere, as chosen: the README banner (English and
-  French), the Steam Workshop square and the mod's icon in the game's mod list (the masked face, lit from the side,
-  in a blood-red frame).
+- **Images de publication** : la version « jaquette VHS de 1993 » partout, comme choisie : la bannière du README
+  (anglais et français), la vignette carrée du Steam Workshop et l'icône du mod dans la liste des mods du jeu (le
+  visage masqué, éclairé de côté, dans un cadre rouge sang).
 
-## 0.2.0 (7 December 2026)
+## 0.2.0 (7 décembre 2026)
 
-Ready for the Steam Workshop: the pieces get their own look, the mod speaks seven more languages, and the whole
-tanning line is tried in multiplayer.
+Prêt pour le Steam Workshop : les pièces ont leur propre apparence, le mod parle sept langues de plus, et toute la
+chaîne du tannage est essayée en multijoueur.
 
-- **Own look** (version A of the comparison page: grey dead skin, crude black cross stitches): textures of the fresh
-  and tanned mask and poncho, on the game's hockey mask and poncho models; on the ground they keep their texture.
-  Icons of the nine items and of the Corpse Tanner profession. Made by scripts (`dev/visuals/`), from the game's
-  models and UV layout, without copying the game's textures.
-- **Languages**: Spanish (also Mexico, Chile and Argentina), Brazilian Portuguese, Russian and Simplified Chinese,
-  with the game's own words for its skills, stations and items.
-- The "Fresh pieces last" option now says what the code does: counted from the skinning of the hide. The French
-  label of the hourly XP cap names Mimicry.
-- **Steam Workshop** page (`mod/workshop.txt`), banner, square picture and icon.
-- **Tried on the pz-modkit bench** (game 42.22.2): the end of a drying in single player (the tanned hide came out
-  after 129 in-game hours, game sped up), and in multiplayer, on a dedicated server, a Corpse Tanner tanning at the
-  barrel and drying on the rack until the tanned hide comes out, then taking it (the same count in the player's game
-  and on the server); the textures and icons in game, worn and on the ground.
+- **Apparence propre** (version A de la page de comparaison : peau de mort grise, coutures croisées noires et
+  grossières) : textures du masque et du poncho, frais et tannés, sur les modèles de masque de hockey et de poncho du
+  jeu ; au sol, ils gardent leur texture. Icônes des neuf objets et du métier Tanneur de cadavres. Fabriquées par
+  scripts (`dev/visuals/`), à partir des modèles et de la disposition UV du jeu, sans copier ses textures.
+- **Langues** : espagnol (aussi Mexique, Chili et Argentine), portugais du Brésil, russe et chinois simplifié, avec les
+  mots du jeu pour ses compétences, ses stations et ses objets.
+- L'option « Durée des pièces fraîches » dit maintenant ce que fait le code : comptée depuis le dépeçage de la peau.
+  Le libellé français du plafond horaire d'XP nomme Mimétisme.
+- **Page Steam Workshop** (`mod/workshop.txt`), bannière, vignette carrée et icône.
+- **Essayé au banc de pz-modkit** (jeu 42.22.2) : la fin d'un séchage en solo (la peau tannée est sortie après
+  129 heures de jeu, partie accélérée), et en multijoueur, sur un serveur dédié, un Tanneur de cadavres tannant au
+  baril et séchant sur le séchoir jusqu'à la peau tannée, puis la prenant (le même compte dans le jeu du joueur et sur
+  le serveur) ; les textures et les icônes en jeu, portées et au sol.
 
-## 0.1.0 (7 December 2026)
+## 0.1.0 (7 décembre 2026)
 
-The trade of the Corpse Tanner: skin the dead, wear their hide fresh or tan it, and teach it to others.
+Le métier du Tanneur de cadavres : dépecer les morts, porter leur peau fraîche ou la tanner, et l'apprendre aux autres.
 
-- **Skinning**: right-click a zombie corpse with a butchering knife, "Skin the Corpse". You get a **Fresh Dead Hide**
-  (two at times, more often with Butchering) and a **Zombie Brain**, and some blood on your clothes. A corpse is
-  skinned once.
-- **Fresh pieces**: cut a **Fresh Dead Hide Mask** (1 hide) or **Fresh Dead Hide Poncho** (2 hides) with a sharp
-  knife or scissors. They camouflage 30 % better than tanned pieces, but they rot in 2.5 days from the hide's own age
-  (their condition drops, then they fall apart), and a worn fresh piece makes you sick like 3 corpses around you
-  (scaled by the game's "decaying corpse health impact" option; a mask that filters corpses protects).
-- **Tanning**: brain tan from the game's recipe, which takes a zombie brain; tan the hide in the game's tannin barrel,
-  dry it on the medium drying rack (as long as the game's medium leather), then sew the **Dead Hide Mask** (1 tanned
-  hide) or **Dead Hide Poncho** (3 tanned hides) with heavy thread and a needle. Tanned pieces last.
-- **Rain**: a wet piece, or rain falling on you outside, takes up to half of a piece's camouflage away.
-- **Profession**: **Corpse Tanner** (costs 4 points): Mimicry 2, Butchering 2, Tailoring 1, and the seven recipes
-  known from the start. Every other character learns them from **The Corpse Tanner's Ledger**, found in butcher
-  shops, hunting, camping and fishing stores, tailoring shops, bookstores and libraries, rarely in homes; a tanner can
-  write one in a notebook or a journal.
-- **Mimicry XP**: each zombie that hesitates before you gives some (2 by default, 60 an hour at most).
-- Seven new sandbox options (fresh pieces, sickness, rain, Mimicry XP, ledger loot).
-- The pieces keep the game's models and icons for now: the mod's own look comes in the next version.
-- Multiplayer: the server decides what matters (skinning, crafting, rot, sickness, Mimicry XP, capped per hour); two
-  fixes found on the test bench: the date of a fresh piece now reaches the player's game (it was sent before the piece
-  itself), and the "fell apart" message is named in the player's language (a dedicated server has no translations of
-  mods).
-- Tests: `tests/sim_deadhide.lua` (67 checks) and `tests/sim_server.lua` (45 checks), offline; the pz-modkit bench in
-  single player, on a dedicated server with two players and in a hosted game (see README, Multiplayer).
+- **Dépeçage** : clic droit sur un cadavre de zombie avec un couteau de boucher, « Dépecer le cadavre ». Vous obtenez
+  une **Peau de mort fraîche** (deux parfois, plus souvent avec Boucherie) et un **Cerveau de zombie**, et du sang sur
+  vos vêtements. Un cadavre se dépèce une fois.
+- **Pièces fraîches** : coupez un **Masque en peau de mort fraîche** (1 peau) ou un **Poncho en peau de mort fraîche**
+  (2 peaux) avec un couteau affûté ou des ciseaux. Ils camouflent 30 % de mieux que les pièces tannées, mais ils
+  pourrissent en 2,5 jours depuis l'âge de la peau (leur état baisse, puis ils tombent en lambeaux), et une pièce
+  fraîche portée vous rend malade comme 3 cadavres autour de vous (au prorata de l'option du jeu « impact sanitaire des
+  cadavres en décomposition » ; un masque qui filtre les cadavres protège).
+- **Tannage** : tannage à la cervelle de la recette du jeu, qui demande un cerveau de zombie ; tannez la peau dans le
+  baril de tanin du jeu, séchez-la sur le séchoir moyen (aussi long que le cuir moyen du jeu), puis cousez le **Masque
+  en peau de mort** (1 peau tannée) ou le **Poncho en peau de mort** (3 peaux tannées) avec du fil épais et une
+  aiguille. Les pièces tannées durent.
+- **Pluie** : une pièce trempée, ou la pluie qui tombe sur vous dehors, emporte jusqu'à la moitié du camouflage d'une
+  pièce.
+- **Métier** : **Tanneur de cadavres** (4 points) : Mimétisme 2, Boucherie 2, Couture 1, et les sept recettes connues
+  d'emblée. Tous les autres personnages les apprennent dans **Le registre du tanneur de cadavres**, trouvé chez les
+  bouchers, les magasins de chasse, de camping et de pêche, les boutiques de couture, les librairies et les
+  bibliothèques, rarement dans les maisons ; un tanneur peut en écrire un dans un carnet ou un journal.
+- **XP de Mimétisme** : chaque zombie qui hésite devant vous en donne (2 par défaut, 60 par heure au plus).
+- Sept nouvelles options de partie (pièces fraîches, maladie, pluie, XP de Mimétisme, butin du registre).
+- Les pièces gardent pour l'instant les modèles et les icônes du jeu : l'apparence propre du mod arrive à la version
+  suivante.
+- Multijoueur : le serveur décide de ce qui compte (dépeçage, fabrication, pourriture, maladie, XP de Mimétisme,
+  plafonnée par heure) ; deux corrections trouvées au banc d'essai : la date d'une pièce fraîche arrive maintenant dans
+  le jeu du joueur (elle était envoyée avant la pièce elle-même), et le message « tombée en lambeaux » est nommé dans la
+  langue du joueur (un serveur dédié n'a pas les traductions des mods).
+- Essais : `tests/sim_deadhide.lua` (67 contrôles) et `tests/sim_server.lua` (45 contrôles), hors jeu ; le banc de
+  pz-modkit en solo, en serveur dédié à deux joueurs et en partie hébergée (voir le README, Multijoueur).
 
-## 0.0.1 (prototype, 7 December 2026)
+## 0.0.1 (prototype, 7 décembre 2026)
 
-The camouflage alone, to check that it can work in solo and in multiplayer before the profession, the skinning and
-the tanning are built.
+Le camouflage seul, pour vérifier qu'il peut marcher en solo et en multijoueur avant de construire le métier, le
+dépeçage et le tannage.
 
-- Two pieces to wear: **Dead Hide Mask** (eyes) and **Dead Hide Poncho** (jacket with hood), with the game's own
-  models for now. Each piece gives half the camouflage.
-- A new skill, **Mimicry** (Agility, like Sneaking), from level 0 to 10.
-- "The look that hesitates": a zombie that spots a camouflaged player first looks at them (0.5 s at level 0, 6 s at
-  level 10, half with one piece, longer crouched) and stands still; then it charges as usual. Too close (3 tiles at
-  level 0, 1.2 at level 10), running, sprinting, a strike or a shot: no hesitation, and the zombie that saw it
-  remembers the player for 2 minutes. Eight sandbox options (page Deadhide).
-- Fixes found on the test bench before this version: a zombie that hesitated stood idle up to 10 s after it decided
-  to charge (it is now set walking at once, through a wall or a window too); in multiplayer a zombie already walking
-  toward the player walked on to him without a target (it is now stopped while it hesitates, and its walk request is
-  cancelled); a zombie object the game reuses no longer keeps the previous zombie's look.
-- Tests: `tests/sim_deadhide.lua` (50 checks, offline) and the pz-modkit bench: single player, dedicated server with
-  two players and hosted game (see README, Multiplayer).
+- Deux pièces à porter : **Masque en peau de mort** (yeux) et **Poncho en peau de mort** (veste à capuche), avec les
+  modèles du jeu pour l'instant. Chaque pièce donne la moitié du camouflage.
+- Une nouvelle compétence, **Mimétisme** (Agilité, comme Discrétion), du niveau 0 au niveau 10.
+- « Le regard qui hésite » : un zombie qui repère un joueur camouflé le regarde d'abord (0,5 s au niveau 0, 6 s au
+  niveau 10, la moitié avec une seule pièce, plus longtemps accroupi) et reste immobile ; puis il charge comme
+  d'habitude. Trop près (3 cases au niveau 0, 1,2 au niveau 10), en courant, en sprintant, un coup ou un tir : pas
+  d'hésitation, et le zombie qui l'a vu se souvient du joueur 2 minutes. Huit options de partie (page Deadhide).
+- Corrections trouvées au banc avant cette version : un zombie qui avait hésité restait immobile jusqu'à 10 s après
+  avoir décidé de charger (il est maintenant mis en marche aussitôt, à travers un mur ou une fenêtre aussi) ; en
+  multijoueur, un zombie qui marchait déjà vers le joueur continuait vers lui sans cible (il est maintenant arrêté
+  pendant qu'il hésite, et sa demande de marche est annulée) ; un objet zombie que le jeu réutilise ne garde plus
+  l'apparence du zombie précédent.
+- Essais : `tests/sim_deadhide.lua` (50 contrôles, hors jeu) et le banc de pz-modkit : solo, serveur dédié à deux
+  joueurs et partie hébergée (voir le README, Multijoueur).
