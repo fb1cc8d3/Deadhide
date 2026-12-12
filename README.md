@@ -2,7 +2,7 @@
 
 <img src="docs/images/banniere.png" width="100%" alt="Deadhide, like a 1993 horror VHS cover: a Corpse Tanner in a dead hide mask by torchlight, the horde behind. They stop. They stare. Then they charge.">
 
-Version 0.3.0 - a Project Zomboid **Build 42** mod · Steam Workshop: [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[Version française](README.fr.md)*
+Version 0.3.1 - a Project Zomboid **Build 42** mod · Steam Workshop: [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[Version française](README.fr.md)*
 
 Skin the dead, tan their hide and wear it: zombies hesitate before they charge, and at the top of the skill they no
 longer see you at all unless you run. A new profession and a skill of its own.

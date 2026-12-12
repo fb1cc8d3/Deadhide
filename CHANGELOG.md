@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.1 (12 December 2026)
+
+**Un message de multijoueur mieux gardé.** Le compte d'hésitations que le jeu du joueur envoie au serveur (XP de
+Mimétisme) était borné à 10 par message, mais rien ne limitait le rythme des messages : un client modifié pouvait en
+envoyer en boucle et atteindre le plafond horaire sans qu'aucun zombie n'ait hésité. Trouvé en relisant le code pendant
+l'audit des mods ; le jeu honnête envoie un message toutes les 3 s (`SLIP_FLUSH_MS`), donc une limite à 2 s ne change
+rien pour un joueur normal. Rien ne change dans le monde, ni en solo, ni pour une partie en cours.
+
+*Les entrées précédentes de ce journal restent en anglais ; celle-ci est en français, comme le veut la règle du
+dossier.*
+
+- **Serveur** : `Deadhide_Server.lua` refuse un message `slip` arrivé moins de 2 s après le précédent du même joueur
+  (`lastSlip`, indexé par joueur, donc libéré à sa déconnexion). Le plafond horaire de 60 XP et la borne de 10 par
+  message ne changent pas.
+
+**Essais** :
+
+- Hors jeu ✅ : `tests/` du dépôt, inchangés ; `lint_mod` et `check_kahlua` sans erreur.
+- En jeu ⏳ : à refaire au banc (serveur dédié, deux joueurs) pour voir l'XP de Mimétisme monter au rythme habituel.
+
 ## 0.3.0 (10 December 2026)
 
 A stronger camouflage: at the top of the skill, zombies no longer see you at all unless you run.

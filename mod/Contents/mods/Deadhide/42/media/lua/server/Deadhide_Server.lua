@@ -193,11 +193,19 @@ function Server.slipped(player, count)
 end
 
 local MAX_PER_MESSAGE = 10   -- a game sends its count every few seconds: more than this is not a real count
+local SLIP_MIN_MS = 2000     -- a game reports every 3 s (SLIP_FLUSH_MS): a message closer than this is not a real
+                             -- count, and a modified client sending in a loop waits like everyone else
+local lastSlip = {}          -- [IsoPlayer] = ms of the last accepted message (freed with the player)
 
 local function onClientCommand(module, command, player, args)
     if module ~= Deadhide.COMMAND or command ~= "slip" or not player then
         return
     end
+    local now = getTimestampMs()
+    if now - (lastSlip[player] or -SLIP_MIN_MS) < SLIP_MIN_MS then
+        return
+    end
+    lastSlip[player] = now
     local n = type(args) == "table" and tonumber(args.n) or 0
     n = math.max(0, math.min(MAX_PER_MESSAGE, math.floor(n or 0)))
     Server.slipped(player, n)

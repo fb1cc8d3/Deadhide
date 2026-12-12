@@ -2,7 +2,7 @@
 
 <img src="docs/images/banniere.fr.png" width="100%" alt="Deadhide, comme une jaquette de cassette VHS d'horreur de 1993 : un Tanneur de cadavres en masque de peau morte à la lueur d'une torche, la horde derrière. Ils s'arrêtent. Ils fixent. Puis ils chargent.">
 
-Version 0.3.0 - un mod Project Zomboid **Build 42** · Workshop Steam : [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[English version](README.md)*
+Version 0.3.1 - un mod Project Zomboid **Build 42** · Workshop Steam : [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[English version](README.md)*
 
 Dépecez les morts, tannez leur peau et portez-la : les zombies hésitent avant de charger, et au sommet de la
 compétence ils ne vous voient plus du tout, sauf si vous courez. Un nouveau métier et une compétence à part.
