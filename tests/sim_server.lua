@@ -77,7 +77,7 @@ local function player(name, items, worn)
 end
 
 local function newServer(side, sandbox)
-    local g = { side = side, hours = 100, handlers = {}, sent = {}, halo = {}, xp = {}, players = {} }
+    local g = { side = side, hours = 100, ms = 1000000, handlers = {}, sent = {}, halo = {}, xp = {}, players = {} }
     local env = setmetatable({}, { __index = _G })
     env.SandboxVars = { Deadhide = sandbox or {} }
     env.Perks = { MAX = MAX, FromString = function(id) if id == PERK.name then return PERK end return MAX end }
@@ -89,6 +89,7 @@ local function newServer(side, sandbox)
     env.isClient = function() return false end
     env.isServer = function() return side == "server" end
     env.getGameTime = function() return { getWorldAgeHours = function() return g.hours end } end
+    env.getTimestampMs = function() return g.ms end   -- real-time clock (the 2 s limit of the slip messages)
     env.getOnlinePlayers = function() return list(g.players) end
     env.IsoPlayer = { getPlayers = function() return list(g.players) end }
     env.instanceof = function(o, cls) return type(o) == "table" and o.class == cls end
@@ -274,7 +275,10 @@ do
     local g = newServer("server")
     local p = player("dana")
     g.players = { p }
-    local function command(n) for _, f in ipairs(g.handlers.OnClientCommand) do f("Deadhide", "slip", p, { n = n }) end end
+    local function command(n, gap)
+        g.ms = g.ms + (gap or 3000)   -- an honest game reports every 3 s (SLIP_FLUSH_MS)
+        for _, f in ipairs(g.handlers.OnClientCommand) do f("Deadhide", "slip", p, { n = n }) end
+    end
     command(3)
     check("slip: 3 hesitations, 6 XP", totalXp(g, p) == 6, totalXp(g, p))
     check("slip: the mod's skill", g.xp[1] and g.xp[1].perk == PERK)
@@ -286,9 +290,26 @@ do
     command(2)
     check("slip: the next hour counts again", totalXp(g, p) == 64, totalXp(g, p))
     command(-5)
+    g.ms = g.ms + 3000
     for _, f in ipairs(g.handlers.OnClientCommand) do f("Deadhide", "slip", p, "junk") end
+    g.ms = g.ms + 3000
     for _, f in ipairs(g.handlers.OnClientCommand) do f("Other", "slip", p, { n = 5 }) end
     check("slip: negative, junk or another module give nothing", totalXp(g, p) == 64, totalXp(g, p))
+    g.hours = g.hours + 1
+    command(1)
+    check("slip: a message 3 s after the last one counts", totalXp(g, p) == 66, totalXp(g, p))
+    command(5, 1500)
+    check("slip: a message 1.5 s after the last one is refused", totalXp(g, p) == 66, totalXp(g, p))
+    for _ = 1, 4 do command(10, 100) end
+    check("slip: still refused 1.9 s after the last accepted one", totalXp(g, p) == 66, totalXp(g, p))
+    command(2, 100)
+    check("slip: 2 s after the last accepted one counts again", totalXp(g, p) == 70, totalXp(g, p))
+    for _ = 1, 30 do command(10, 100) end
+    check("slip: a loop of 30 messages in 3 s counts once", totalXp(g, p) == 90, totalXp(g, p))
+    local q = player("finn")
+    g.players = { p, q }
+    for _, f in ipairs(g.handlers.OnClientCommand) do f("Deadhide", "slip", q, { n = 1 }) end
+    check("slip: the limit is per player", totalXp(g, q) == 2, totalXp(g, q))
     local g2 = newServer("server", { SlipXP = 0 })
     local p2 = player("eve")
     for _, f in ipairs(g2.handlers.OnClientCommand) do f("Deadhide", "slip", p2, { n = 5 }) end

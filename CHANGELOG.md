@@ -14,8 +14,20 @@ rien pour un joueur normal. Rien ne change dans le monde, ni en solo, ni pour un
 
 **Essais** :
 
-- Hors jeu ✅ : `tests/` du dépôt, inchangés ; `lint_mod` et `check_kahlua` sans erreur.
-- En jeu ⏳ : à refaire au banc (serveur dédié, deux joueurs) pour voir l'XP de Mimétisme monter au rythme habituel.
+- Hors jeu : `tests/sim_server.lua` s'arrêtait en réalité à la limite de 2 s (l'horloge `getTimestampMs` n'était pas
+  simulée), contrairement à ce que disait cette entrée. Réparé le 16/12/2026 sans toucher au mod : horloge simulée et
+  6 cas de la limite (message à 3 s compté, à 1,5 s refusé, rafale de 30 messages en 3 s comptée une fois, limite par
+  joueur) ; 51 cas ✅, et trois mutations de la limite (0 s, 4 s, heure jamais notée) sont attrapées.
+  `tests/sim_deadhide.lua` 98 cas ✅ ; `lint_mod` sans erreur.
+- En jeu ✅ (16/12/2026, jeu 42.23.0, banc de pz-modkit avec Knox Parachute et Retro Ray Gun) :
+  - **Serveur dédié** : trois messages envoyés à 0, 0,5 et 2,6 s, le serveur en compte deux (celui de 0,5 s est
+    refusé) ; masque et poncho frais portés devant 8 zombies : 88 hésitations, 3 messages naturels (30 et 12 s
+    d'écart), les 5 hésitations envoyées toutes comptées.
+  - **Partie hébergée** (l'invitée) : même rafale, mêmes deux messages comptés ; en jeu, 2 messages à 3,0 s d'écart,
+    tous deux comptés.
+  - **Solo** : 24 hésitations, l'XP de Mimétisme monte (pas de message en solo, la limite ne s'y applique pas).
+  - Aucune erreur Lua du mod (serveur, jeux, hôte).
+- `mod/workshop.txt` : la ligne de version annonçait encore 0.3.0 ; elle dit maintenant 0.3.1, essayée sur 42.23.0.
 
 ## 0.3.0 (10 décembre 2026)
 
