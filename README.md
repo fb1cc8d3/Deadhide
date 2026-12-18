@@ -2,7 +2,7 @@
 
 <img src="docs/images/banniere.png" width="100%" alt="Deadhide, like a 1993 horror VHS cover: a Corpse Tanner in a dead hide mask by torchlight, the horde behind. They stop. They stare. Then they charge.">
 
-Version 0.3.1 - a Project Zomboid **Build 42** mod · Steam Workshop: [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[Version française](README.fr.md)*
+Version 0.3.2 - a Project Zomboid **Build 42** mod · Steam Workshop: [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[Version française](README.fr.md)*
 
 Skin the dead, tan their hide and wear it: zombies hesitate before they charge, and at the top of the skill they no
 longer see you at all unless you run. A new profession and a skill of its own.
@@ -131,8 +131,9 @@ The rest goes through the game's own mechanisms:
 
 - **Who does what**:
   - The server decides everything that matters. It runs the skinning, which marks the corpse for everyone and creates
-    the items, and the recipes. It rots fresh pieces every 10 in-game minutes and gives the sickness every in-game
-    minute. It gives the Mimicry XP, capped per hour.
+    the items, and the recipes. It rots fresh pieces every 10 in-game minutes and gives the sickness for each in-game
+    minute, also when the server speeds up time (0.3.2). It gives the Mimicry XP, capped per hour.
+  - An action queued during the skinning (a weapon taken back from the inventory) runs after it (0.3.2).
   - The camouflage runs in each player's game (`lua/client`). It only changes the zombies that game drives, and only
     for its own players. The game reports hesitations to the server every 3 seconds for the XP, and the server checks
     what it receives.
@@ -186,9 +187,12 @@ The rest goes through the game's own mechanisms:
   - 20 zombies at once;
   - invisibility at level 10: running, strikes and hits, the set's condition and rain, a piece taken off, a zombie's
     hat knocked off.
-- `lua tests/sim_server.lua` (45 checks): rot, sickness, the XP and its cap, which corpses can be skinned, in single
-  player and on a server.
-- pz-modkit 0.5.84: `lint_mod`, `check_translations`, `translation_coverage` and `check_kahlua` report no error.
+- `lua tests/sim_server.lua` (68 checks): rot, sickness (also with skipped minutes), the XP and its cap, which corpses
+  can be skinned and the skinning action's checks, in single player, on a server and in a player's game.
+- pz-modkit 0.5.105: `lint_mod`, `check_translations`, `translation_coverage` and `check_kahlua` report no error.
+- In game, 0.3.2 (18 December 2026, game 42.23.0, dedicated server, hosted game and single player, filmed): a weapon
+  queued during the skinning is equipped afterwards; two players skinning the same corpse get one hide; the sickness
+  of a fresh mask at 40 times speed: 0.056 to 0.060 a minute (0.0567 expected).
 
 ## Installation
 

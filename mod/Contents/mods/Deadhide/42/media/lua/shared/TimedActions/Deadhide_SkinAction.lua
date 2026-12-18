@@ -10,11 +10,17 @@ local Deadhide = require "Deadhide_Shared"
 
 Deadhide_SkinAction = ISBaseTimedAction:derive("Deadhide_SkinAction")
 
+-- In multiplayer the server completes the action (complete() marks the corpse skinned and sends the mark) a moment
+-- before it ends in the player's game, where isValid() runs every frame: checking the mark there would stop the action
+-- instead of letting it finish, and stop() empties the player's queue (0.3.2; bench, 18/12/2026, game 42.23.0: a
+-- weapon equipped from the inventory during the skinning was never equipped). So once the action has started, the
+-- player's game only checks that the corpse is still there and the blade carried; the server's complete() checks the
+-- mark again (another player skinned it first: nothing is given).
 function Deadhide_SkinAction:isValid()
-    if not self.corpse or self.corpse:getStaticMovingObjectIndex() < 0 or not Deadhide.canSkin(self.corpse) then
+    if not self.corpse or self.corpse:getStaticMovingObjectIndex() < 0 or not self.knife then
         return false
     end
-    if not self.knife then
+    if not (isClient() and self.begun) and not Deadhide.canSkin(self.corpse) then
         return false
     end
     if isClient() then
@@ -35,6 +41,7 @@ function Deadhide_SkinAction:update()
 end
 
 function Deadhide_SkinAction:start()
+    self.begun = true
     if isClient() and self.knife then
         self.knife = self.character:getInventory():getItemById(self.knife:getID())
     end

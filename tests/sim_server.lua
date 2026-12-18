@@ -131,7 +131,11 @@ local function tick(g)
     for _, f in ipairs(g.handlers.EveryTenMinutes or {}) do f() end
 end
 
-local function minute(g)
+-- One in-game minute: the clock moves, then the game calls EveryOneMinute (skip: the clock moves, no call, as on a
+-- server whose time runs fast).
+local function minute(g, skip)
+    g.hours = g.hours + 1 / 60
+    if skip then return end
     for _, f in ipairs(g.handlers.EveryOneMinute or {}) do f() end
 end
 
@@ -270,6 +274,60 @@ do
         g4.Server.sicknessPerMinute(1))
 end
 
+-- 0.3.2: a fast server skips calls of EveryOneMinute; the doses count the minutes since the last one
+do
+    local g = newServer("server")
+    local mask = item("Deadhide.FreshHideMask")
+    local p = player("kim", { mask }, { mask })
+    g.players = { p }
+    local perMinute = g.Server.sicknessPerMinute(1)
+    -- an hour with one call in three skipped, the game taking 0.27 off each minute (no corpse around)
+    for i = 1, 60 do
+        p.sick = math.max(0, p.sick - g.Server.GAME_DECAY)
+        minute(g, i % 3 == 0 and i < 60)
+    end
+    check("skipped minutes: an hour gives 60 minutes of sickness", math.abs(p.sick - 60 * perMinute) < 1e-6,
+        p.sick - 60 * perMinute)
+    -- a long stall counts 10 minutes at most
+    local before = p.sick
+    for _ = 1, 19 do minute(g, true) end
+    minute(g)
+    check("skipped minutes: 20 minutes without a call count 10", math.abs(p.sick - before - 10 * perMinute) < 1e-6,
+        (p.sick - before) / perMinute)
+    -- the game's decrease is given back over the minutes skipped, not past them
+    for _ = 1, 3 do minute(g) end
+    before = p.sick
+    p.sick = p.sick - 2 * g.Server.GAME_DECAY
+    minute(g, true)
+    minute(g)
+    check("skipped minutes: the decrease of 2 minutes is given back", math.abs(p.sick - before - 2 * perMinute) < 1e-6,
+        p.sick - before)
+    before = p.sick
+    p.sick = p.sick - 5
+    minute(g, true)
+    minute(g)
+    check("skipped minutes: no more than 2.5 minutes of the game's decrease",
+        math.abs(p.sick - (before - 5 + 2.5 * g.Server.GAME_DECAY + 2 * perMinute)) < 1e-6, p.sick - before)
+    -- a player who leaves and comes back hours later starts from a first dose (one minute, nothing given back)
+    p.sick = 3
+    minute(g)
+    g.players = {}
+    minute(g)
+    g.hours = g.hours + 5
+    p.sick = 0.5
+    g.players = { p }
+    minute(g)
+    check("skipped minutes: back after leaving, one minute and nothing given back",
+        math.abs(p.sick - (0.5 + perMinute)) < 1e-6, p.sick)
+    -- the same in single player
+    local g2 = newServer("solo")
+    local m2 = item("Deadhide.FreshHideMask")
+    local p2 = player("lou", { m2 }, { m2 })
+    g2.players = { p2 }
+    for i = 1, 30 do minute(g2, i % 4 == 0 and i < 30) end
+    check("skipped minutes: single player, 30 minutes", math.abs(p2.sick - 30 * perMinute) < 1e-6, p2.sick)
+end
+
 -- ------------------------------------------------------------------ Mimicry XP for hesitations
 do
     local g = newServer("server")
@@ -314,6 +372,17 @@ do
     local p2 = player("eve")
     for _, f in ipairs(g2.handlers.OnClientCommand) do f("Deadhide", "slip", p2, { n = 5 }) end
     check("slip: SlipXP 0 gives nothing", totalXp(g2, p2) == 0, totalXp(g2, p2))
+    -- 0.3.2: a player who left is forgotten at the next minute (the 2 s limit starts again, no player object kept)
+    g.hours = g.hours + 1
+    command(1)
+    local xp = totalXp(g, p)
+    g.players = { q }
+    minute(g)
+    g.players = { p, q }
+    command(1, 500)
+    check("slip: a player who left is forgotten the next minute", totalXp(g, p) == xp + 2, totalXp(g, p) - xp)
+    command(1, 500)
+    check("slip: still limited once back", totalXp(g, p) == xp + 2, totalXp(g, p) - xp)
 end
 
 -- ------------------------------------------------------------------ corpses
@@ -339,6 +408,78 @@ do
     c.md.DeadhideSkinned = true
     check("corpse: not twice", not D.canSkin(c))
     check("corpse: not a corpse", not D.canSkin({ class = "IsoZombie" }) and not D.canSkin(nil))
+end
+
+-- ------------------------------------------------------------------ the skinning action's isValid (0.3.2)
+-- In multiplayer the server's complete() marks the corpse before the action ends in the player's game: once started,
+-- the player's game must not check the mark again (it would stop the action and empty the queue).
+do
+    local function setup(side)
+        local g = newServer(side == "solo" and "solo" or "server")
+        local env = g.env
+        env.isClient = function() return side == "client" end
+        env.isServer = function() return side == "server" end
+        local base = env.require
+        env.require = function(name)
+            if name == "TimedActions/ISBaseTimedAction" then return true end
+            return base(name)
+        end
+        env.Perks.Butchering = "Butchering"
+        env.ISBaseTimedAction = {
+            derive = function(self, name) return setmetatable({ Type = name }, { __index = self }) end,
+            new = function(self, character) return setmetatable({ character = character }, { __index = self }) end,
+            setActionAnim = function() end, perform = function() end, stop = function() end,
+        }
+        local path = LUA .. "shared/TimedActions/Deadhide_SkinAction.lua"
+        local chunk = assert(loadfile(path))
+        if setfenv then setfenv(chunk, env) else chunk = assert(loadfile(path, "t", env)) end
+        chunk()
+        local knife = { id = 7 }
+        function knife.getID() return knife.id end
+        function knife.setJobType() end
+        function knife.setJobDelta() end
+        local carried = { [knife] = true }
+        local inv = {}
+        function inv.containsID(_, id) for it in pairs(carried) do if it.id == id then return true end end return false end
+        function inv.contains(_, it) return carried[it] == true end
+        function inv.getItemById(_, id) for it in pairs(carried) do if it.id == id then return it end end end
+        local ch = {}
+        function ch.getInventory() return inv end
+        function ch.isTimedActionInstant() return false end
+        function ch.getPerkLevel() return 0 end
+        function ch.SetVariable() end
+        function ch.reportEvent() end
+        function ch.playSound() return 0 end
+        local corpse = { class = "IsoDeadBody", md = {}, idx = 0 }
+        function corpse.isAnimal() return false end
+        function corpse.isSkeleton() return false end
+        function corpse.isFakeDead() return false end
+        function corpse.isZombie() return true end
+        function corpse.getModData() return corpse.md end
+        function corpse.getStaticMovingObjectIndex() return corpse.idx end
+        local a = env.Deadhide_SkinAction:new(ch, corpse, knife)
+        return a, corpse, carried, knife
+    end
+    local a, corpse, carried, knife = setup("client")
+    check("action, player's game: valid before it starts", a:isValid())
+    corpse.md.DeadhideSkinned = true
+    check("action, player's game: a corpse already skinned is refused before it starts", not a:isValid())
+    corpse.md.DeadhideSkinned = nil
+    a:start()
+    corpse.md.DeadhideSkinned = true   -- the server's complete() marked it, a moment before the end here
+    check("action, player's game: once started, the server's mark does not stop it", a:isValid())
+    corpse.idx = -1
+    check("action, player's game: a corpse taken away stops it", not a:isValid())
+    corpse.idx = 0
+    carried[knife] = nil
+    check("action, player's game: a blade no longer carried stops it", not a:isValid())
+    for _, side in ipairs({ "server", "solo" }) do
+        local b, c2 = setup(side)
+        b:start()
+        check("action, " .. side .. ": valid once started", b:isValid())
+        c2.md.DeadhideSkinned = true
+        check("action, " .. side .. ": the mark still stops it (skinned by another player)", not b:isValid())
+    end
 end
 
 print(string.format("\n%d PASS, %d FAIL", pass, fail))

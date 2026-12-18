@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.3.2 (18 décembre 2026)
+
+**Deux défauts du multijoueur et d'un serveur accéléré**, trouvés pendant la campagne d'essais de la série Knox et de
+Deadhide (banc de pz-modkit, jeu 42.23.0). Rien ne change dans le monde ni pour une partie en cours.
+
+- **Une action mise en file pendant le dépeçage était perdue en multijoueur.** Le serveur termine le dépeçage, et
+  marque le cadavre, un instant avant que l'action ne finisse dans le jeu du joueur. Ce jeu revérifiait la marque à
+  chaque image : il arrêtait alors l'action au lieu de la finir, et l'arrêt vide la file du joueur. Une arme reprise
+  depuis l'inventaire pendant le dépeçage n'était donc jamais reprise (vu au banc sur un serveur dédié ; le solo
+  n'avait pas ce défaut). Une fois l'action commencée, le jeu du joueur ne vérifie plus que le cadavre est encore là
+  et le couteau dans l'inventaire ; le serveur revérifie la marque (`complete()`). Deux joueurs sur le même cadavre :
+  toujours une seule peau, pour celui qui a commencé le premier.
+- **La maladie d'une pièce fraîche portée était plus faible quand le temps va vite.** Un serveur dont le temps va vite
+  (tous les joueurs endormis, ou un administrateur qui l'accélère) saute des appels de la minute de jeu : 94,5 % sur un
+  serveur dédié à ×40, environ 97 % en solo à ×40. Chaque minute sautée perdait sa dose et une partie de la baisse du
+  jeu qu'elle compense. Mesuré à ×40 : 0,0513 par minute au lieu de 0,0567 pour une pièce. Chaque dose compte
+  maintenant les minutes écoulées depuis la précédente (10 au plus) et rend la baisse du jeu sur ces minutes.
+- **Serveur** : un joueur parti est oublié à la minute suivante. Jusqu'ici, la limite de 2 s des messages d'hésitation
+  gardait une entrée, et l'objet joueur avec elle, par connexion, tant que le serveur tournait. Un joueur qui revient
+  repart d'une première dose de maladie, sans rien rendre de l'ancienne.
+
+**Technique** :
+
+- `shared/TimedActions/Deadhide_SkinAction.lua` : `start()` pose `self.begun` ; `isValid()` ne regarde plus la marque
+  « dépecé » dans le jeu d'un joueur une fois l'action commencée.
+- `server/Deadhide_Server.lua` : `Server.sicken(player, n, now)` multiplie la dose par les minutes écoulées
+  (`doseAt`, au millième, de 0 à `Server.MAX_MINUTES_PER_CALL` = 10) et plafonne la baisse rendue à
+  (minutes + 0,5) × 0,27 ; `Server.everyMinute` oublie les joueurs absents (`doseAt`, `sickness`, `lastSlip`).
+- La leçon est gardée dans pz-modkit 0.5.105 : `lint_mod` (`action-client-recheck`) voit maintenant une clé de données
+  de mod écrite entre crochets (`md[Mod.KEY] = true`) et un `isValid()` qui ne teste le côté (`isClient`) qu'après la
+  lecture.
+
+**Essais** :
+
+- Hors jeu : `tests/sim_server.lua` 68 cas ✅ (17 nouveaux : minutes sautées, long arrêt compté 10, baisse rendue sur
+  2 minutes et pas plus, joueur parti puis revenu, limite de 2 s oubliée au départ, `isValid()` côté joueur, serveur
+  et solo) ; les 7 cas des minutes et de l'oubli échouent sur l'ancien code, et 11 mutations sur 11 sont attrapées.
+  `tests/sim_deadhide.lua` 98 cas ✅.
+- En jeu ✅ (18/12/2026, jeu 42.23.0, banc de pz-modkit avec les 5 mods de la série Knox, filmé) :
+  - **Serveur dédié** : avant la correction, la file [dépecer, reprendre l'arme] finissait avec le couteau en main
+    (l'action arrêtée par `isValid`, la file vidée) ; après, l'arme est reprise. bob et alice sur le même cadavre :
+    une peau pour alice, qui avait commencé, rien pour bob. Maladie du masque frais à ×40 : 0,0582 par minute sur
+    48 minutes et 0,0562 sur 70 minutes (93,2 et 93,5 % des appels), contre 0,0513 avant.
+  - **Partie hébergée** : l'hôte reprend son arme après le dépeçage ; admin et alice sur le même cadavre : une seule
+    peau ; maladie à ×40 : 0,0597 par minute sur 69 minutes (96,1 % des appels).
+  - **Solo** : l'arme est reprise ; maladie à ×40 : 0,0556 par minute sur 67 minutes.
+  - Aucune erreur Lua du mod (serveur, jeux, hôte).
+- Les essais du banc ont aussi montré trois pièges du banc, pas du mod : un cadavre créé par le serveur n'arrive pas
+  chez les joueurs ; un zombie se tue dans le jeu qui le tient ; et deux « Dépecer » choisis à la suite dans le menu ne
+  se mettent pas en file, puisque le menu remplace la file comme ceux du jeu (`luautils.walkAdj`).
+
 ## 0.3.1 (12 décembre 2026)
 
 **Un message de multijoueur mieux gardé.** Le compte d'hésitations que le jeu du joueur envoie au serveur (XP de

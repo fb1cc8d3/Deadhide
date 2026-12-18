@@ -2,7 +2,7 @@
 -- games, hence the first line.
 --   * fresh pieces rot: every ten in-game minutes, each fresh mask or poncho a player carries or wears loses
 --     condition as it ages (FreshDays), then falls apart; the server dates a piece the first time it sees it;
---   * a worn fresh piece gives corpse sickness, like corpses nearby (FreshSickness), every in-game minute;
+--   * a worn fresh piece gives corpse sickness, like corpses nearby (FreshSickness), for each in-game minute worn;
 --   * Mimicry XP for the zombies that hesitate before a player, asked for by that player's game (Deadhide_Camo.lua)
 --     and capped per in-game hour here, where the client cannot raise it.
 if isClient() then
@@ -99,6 +99,11 @@ end
 -- back what the game took off since its last dose (no more than the game's own decrease), so the piece makes its
 -- wearer sick with or without corpses around. A mask that protects from corpses (CorpseSicknessDefense) protects from
 -- the piece too.
+-- 0.3.2: a server whose time runs fast (all players asleep, an admin speeding it up) skips calls of EveryOneMinute
+-- (bench, 18/12/2026, game 42.23.0: 94.5 % of the minutes on a dedicated server at x40, about 97 % in single player
+-- at x40). Each dose now counts the in-game minutes since the last one (at most MAX_MINUTES_PER_CALL), and gives back
+-- the game's decrease over those minutes; before, a skipped call lost its dose and part of that decrease (measured:
+-- 0.0513 a minute instead of 0.0567 for one fresh piece).
 local IMPACT = { [1] = 0, [2] = 0.01, [3] = 0.07, [4] = 0.11, [5] = 1.0 }   -- SandboxVars.DecayingCorpseHealthImpact
 local FRAME_RATE = 0.0015         -- ZomboidGlobals.FoodSicknessDecrease (shared/defines.lua)
 local MULTIPLIER_PER_MINUTE = 180
@@ -106,6 +111,8 @@ local GAME_DECAY = FRAME_RATE * MULTIPLIER_PER_MINUTE
 Server.GAME_DECAY = GAME_DECAY
 
 local sickness = {}   -- [username or player] = FOOD_SICKNESS right after the last dose
+local doseAt = {}     -- [username or player] = world age (hours) of the last dose
+Server.MAX_MINUTES_PER_CALL = 10
 
 -- What fresh pieces add in one in-game minute, before a mask's defense.
 function Server.sicknessPerMinute(freshWorn)
@@ -114,20 +121,34 @@ function Server.sicknessPerMinute(freshWorn)
     return FRAME_RATE * impact * math.min(corpses, 20) * MULTIPLIER_PER_MINUTE
 end
 
-function Server.sicken(player, freshWorn)
+-- In-game minutes since a player's last dose, to the thousandth (1 for the first dose), from 0 to
+-- MAX_MINUTES_PER_CALL.
+local function elapsed(key, now)
+    local last = doseAt[key]
+    doseAt[key] = now
+    if last == nil then
+        return 1
+    end
+    local m = math.floor((now - last) * 60 * 1000 + 0.5) / 1000
+    return math.max(0, math.min(Server.MAX_MINUTES_PER_CALL, m))
+end
+
+function Server.sicken(player, freshWorn, now)
     local key = player:getUsername() or player
     local dose = Server.sicknessPerMinute(freshWorn)
     if dose <= 0 then
-        sickness[key] = nil
+        sickness[key], doseAt[key] = nil, nil
         return 0
     end
+    local minutes = elapsed(key, now or getGameTime():getWorldAgeHours())
     local defense = player:getCorpseSicknessDefense() or 0   -- without argument: does not wear a gas mask's filter
-    dose = dose * math.max(0, 1 - defense / 100)
+    dose = dose * minutes * math.max(0, 1 - defense / 100)
     local stats = player:getStats()
-    local now = stats:get(CharacterStat.FOOD_SICKNESS)
+    local current = stats:get(CharacterStat.FOOD_SICKNESS)
     local last = sickness[key]
-    if last and now < last then
-        dose = dose + math.min(last - now, GAME_DECAY * 1.5)   -- the game's own decrease since the last dose
+    if last and current < last then
+        -- the game's own decrease since the last dose, never more than it takes off in those minutes
+        dose = dose + math.min(last - current, GAME_DECAY * (minutes + 0.5))
     end
     stats:add(CharacterStat.FOOD_SICKNESS, dose)
     sickness[key] = stats:get(CharacterStat.FOOD_SICKNESS)
@@ -145,18 +166,36 @@ local function wornFresh(player)
     return n
 end
 
-function Server.everyMinute()
-    if Deadhide.option("FreshSickness") <= 0 then
-        return
+local lastSlip = {}          -- [IsoPlayer] = ms of the last accepted message (see onClientCommand)
+
+-- Forgets the players not seen in this pass (gone, dead): a player who comes back starts again from a first dose, and
+-- no player object stays held by this file's tables.
+local function forgetOthers(seen, seenPlayers)
+    for key in pairs(doseAt) do
+        if not seen[key] then doseAt[key] = nil end
     end
+    for key in pairs(sickness) do
+        if not seen[key] then sickness[key] = nil end
+    end
+    for player in pairs(lastSlip) do
+        if not seenPlayers[player] then lastSlip[player] = nil end
+    end
+end
+
+function Server.everyMinute()
+    local now = getGameTime():getWorldAgeHours()
+    local seen, seenPlayers = {}, {}
+    local on = Deadhide.option("FreshSickness") > 0
     eachPlayer(function(player)
-        local n = wornFresh(player)
+        local key = player:getUsername() or player
+        seenPlayers[player] = true
+        local n = on and wornFresh(player) or 0
         if n > 0 then
-            Server.sicken(player, n)
-        else
-            sickness[player:getUsername() or player] = nil
+            seen[key] = true
+            Server.sicken(player, n, now)
         end
     end)
+    forgetOthers(seen, seenPlayers)
 end
 
 function Server.everyTenMinutes()
@@ -195,7 +234,8 @@ end
 local MAX_PER_MESSAGE = 10   -- a game sends its count every few seconds: more than this is not a real count
 local SLIP_MIN_MS = 2000     -- a game reports every 3 s (SLIP_FLUSH_MS): a message closer than this is not a real
                              -- count, and a modified client sending in a loop waits like everyone else
-local lastSlip = {}          -- [IsoPlayer] = ms of the last accepted message (freed with the player)
+-- lastSlip (above Server.everyMinute) is emptied of the players who left each minute (0.3.2: until then a player's
+-- entry, and the player object with it, stayed for as long as the server ran, one per connection).
 
 local function onClientCommand(module, command, player, args)
     if module ~= Deadhide.COMMAND or command ~= "slip" or not player then

@@ -2,7 +2,7 @@
 
 <img src="docs/images/banniere.fr.png" width="100%" alt="Deadhide, comme une jaquette de cassette VHS d'horreur de 1993 : un Tanneur de cadavres en masque de peau morte à la lueur d'une torche, la horde derrière. Ils s'arrêtent. Ils fixent. Puis ils chargent.">
 
-Version 0.3.1 - un mod Project Zomboid **Build 42** · Workshop Steam : [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[English version](README.md)*
+Version 0.3.2 - un mod Project Zomboid **Build 42** · Workshop Steam : [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[English version](README.md)*
 
 Dépecez les morts, tannez leur peau et portez-la : les zombies hésitent avant de charger, et au sommet de la
 compétence ils ne vous voient plus du tout, sauf si vous courez. Un nouveau métier et une compétence à part.
@@ -141,7 +141,9 @@ Le reste passe par les mécanismes du jeu :
 - **Qui fait quoi** :
   - Le serveur décide de tout ce qui compte. Il exécute le dépeçage, qui marque le cadavre pour tous et crée les
     objets, et les recettes. Il fait pourrir les pièces fraîches toutes les 10 minutes de jeu et donne la maladie
-    chaque minute de jeu. Il donne l'expérience de Mimétisme, plafonnée par heure.
+    pour chaque minute de jeu, même quand le serveur accélère le temps (0.3.2). Il donne l'expérience de Mimétisme,
+    plafonnée par heure.
+  - Une action mise en file pendant le dépeçage (une arme reprise dans l'inventaire) se fait ensuite (0.3.2).
   - Le camouflage tourne dans le jeu de chaque joueur (`lua/client`). Il ne change que les zombies que ce jeu
     conduit, et seulement pour ses propres joueurs. Le jeu signale au serveur les hésitations toutes les 3 secondes
     pour l'expérience, et le serveur vérifie ce qu'il reçoit.
@@ -196,10 +198,14 @@ Le reste passe par les mécanismes du jeu :
   - 20 zombies à la fois ;
   - l'invisibilité au niveau 10 : la course, les coups dans le vide et sur un zombie, l'état des pièces et la pluie,
     une pièce retirée, le chapeau d'un zombie qui tombe.
-- `lua tests/sim_server.lua` (45 vérifications) : la pourriture, la maladie, l'expérience et son plafond, les
-  cadavres qui se dépècent, en solo et sur serveur.
-- pz-modkit 0.5.84 : `lint_mod`, `check_translations`, `translation_coverage` et `check_kahlua` ne signalent aucune
+- `lua tests/sim_server.lua` (68 vérifications) : la pourriture, la maladie (aussi avec des minutes sautées),
+  l'expérience et son plafond, les cadavres qui se dépècent et les contrôles de l'action, en solo, sur serveur et
+  dans le jeu d'un joueur.
+- pz-modkit 0.5.105 : `lint_mod`, `check_translations`, `translation_coverage` et `check_kahlua` ne signalent aucune
   erreur.
+- En jeu, 0.3.2 (18 décembre 2026, jeu 42.23.0, serveur dédié, partie hébergée et solo, filmé) : une arme mise en
+  file pendant le dépeçage est reprise ensuite ; deux joueurs sur le même cadavre : une seule peau ; la maladie d'un
+  masque frais à vitesse ×40 : 0,056 à 0,060 par minute (0,0567 attendu).
 
 ## Installation
 
