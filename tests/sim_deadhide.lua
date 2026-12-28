@@ -1177,6 +1177,19 @@ do
     for _, m in ipairs(g.sent) do if m.command == "gait" or m.command == "gaits" then order[#order + 1] = m.command end end
     check("joining already dressed: asks, then says how it walks", table.concat(order, " ") == "gaits gait",
         table.concat(order, " "))
+    -- 0.4.3: not in the same tick: the game may deliver the two messages the other way round
+    g = newGame("client")
+    p = player(0, 0, { worn = BOTH, level = 5 })
+    p.id = 1
+    g.players[1], g.online = p, { p }
+    local at = {}
+    for _ = 1, 60 do
+        g.time = g.time + 1000 / FPS
+        fire(g, "OnTick", 0)
+        for _, m in ipairs(g.sent) do at[m.command] = at[m.command] or g.time end
+    end
+    check("joining already dressed: half a second between the two", at.gait and at.gait - at.gaits >= 500,
+        tostring(at.gait and at.gait - at.gaits))
 end
 
 -- 38d. the second player of a split screen: the server clears the first one's id only, so this one is always said

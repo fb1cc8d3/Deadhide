@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.3 (28 décembre 2026)
+
+- **Corrigé : sur un serveur, avec une mauvaise connexion, les autres pouvaient vous voir marcher comme un vivant** quand vous arriviez
+  déjà en tenue. Le camouflage, lui, n'était pas touché.
+- Technique : le jeu ne garde pas l'ordre de ses messages. La demande « gaits » et la première annonce « gait » partaient dans la même
+  image ; lues à l'envers, la seconde effaçait la première. L'annonce attend maintenant une demi-seconde.
+- Essayé en jeu en 42.23.0, en solo, sur serveur dédié et en partie hébergée : une reconnexion en tenue, la demande puis l'annonce une
+  demi-seconde après, et l'autre joueur voit la démarche de mort. Les messages lus à l'envers n'ont été reproduits que hors jeu.
+
 ## 0.4.2 (28 décembre 2026)
 
 - **Corrigé : immobile en démarche de mort, le personnage finissait par faire un geste de vivant.** Au bout d'une minute environ, il

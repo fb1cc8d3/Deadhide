@@ -122,7 +122,7 @@ Sur le banc de pz-modkit, en décembre 2026.
 
 ## Essais hors du jeu
 
-- `lua tests/sim_deadhide.lua` : une partie simulée dans l'ordre réel des images. Ses 286 vérifications couvrent :
+- `lua tests/sim_deadhide.lua` : une partie simulée dans l'ordre réel des images. Ses 287 vérifications couvrent :
   - les niveaux, les pièces, la distance ; marcher, s'accroupir, rester immobile, marcher comme un zombie (0.4.0) ;
   - la démarche de zombie : touche, menu, blessures, les autres joueurs, un nouveau personnage après une mort (0.4.0) ;
   - les témoins et l'oubli, une partie en pause (0.3.3) ;

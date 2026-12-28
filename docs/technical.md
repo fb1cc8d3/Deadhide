@@ -114,7 +114,7 @@ On the pz-modkit bench, December 2026.
 
 ## Tests without the game
 
-- `lua tests/sim_deadhide.lua`: a simulated game in the real order of frames. Its 286 checks cover:
+- `lua tests/sim_deadhide.lua`: a simulated game in the real order of frames. Its 287 checks cover:
   - levels, pieces, distance; walking, crouching, standing still, walking like the dead (0.4.0);
   - the walk of the dead: key, menu, wounds, the other players, a new character after a death (0.4.0);
   - witnesses and forgetting, a paused game (0.3.3);

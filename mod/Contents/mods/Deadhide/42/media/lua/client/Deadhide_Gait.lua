@@ -27,6 +27,7 @@ Gait.STYLE = "3"               -- the staggering one (chosen on film)
 Gait.OFF = "DeadhideNoShuffle"     -- modData of a player who chose to walk like the living
 Gait.TOLD = "DeadhideShuffleTold"  -- modData: the player was told once how to do it
 local REFRESH_MS = 250
+local JOIN_MS = 500
 local OTHERS_MS = 500
 local SEND_MS = 500                -- a game sends a player's walk at most this often (the last state always goes)
 -- Tiles a second, at ShuffleLevel and at level 10. The game's own shambling zombies do about 1, a healthy player's walk
@@ -253,6 +254,9 @@ local function onTick()
     if isClient() and not asked and getPlayer() then
         asked = true
         sendClientCommand(getPlayer(), Deadhide.COMMAND, "gaits", {})
+        -- 0.4.3: half a second later only, as the game does not keep the order of its messages: with "gait" read first, the
+        -- server forgot it at "gaits" and the others saw this player walk like the living
+        nextRefresh = now + JOIN_MS
     end
     if now >= nextRefresh then
         nextRefresh = now + REFRESH_MS
