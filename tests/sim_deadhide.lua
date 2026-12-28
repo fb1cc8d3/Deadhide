@@ -1810,7 +1810,7 @@ end
 
 -- 40. the walk's animation nodes: above the game's (0 in idle and movement), under a parachute's canopy (Knox
 -- Parachute, 10) and under a rider's seat (9), which the same player may show at the same time
-local nodes = { "idle/Deadhide_ShuffleIdle" }
+local nodes = { "idle/Deadhide_ShuffleStand" }
 for i = 1, 5 do
     nodes[#nodes + 1] = "movement/Deadhide_Shuffle" .. i
 end
@@ -1820,6 +1820,21 @@ for _, node in ipairs(nodes) do
     if f then f:close() end
     local priority = tonumber(text:match("<m_ConditionPriority>(%d+)<"))
     check(node .. ": gives way to a canopy or a seat", priority and priority > 0 and priority < 9, priority)
+    -- 0.4.2: the game plays a bored human's gestures (arms crossed, a stretch) over any node with "Idle" in its name
+    local name = text:match("<m_Name>([^<]+)<")
+    check(node .. ": no human gesture over it", name and not name:lower():find("idle", 1, true), name)
+end
+
+-- 41. 0.4.2: with the server option UsernameDisguises, a mask hides the name over its wearer's head (the game's masks carry
+-- this tag); the game reads it on the item, nothing else does
+do
+    local f = io.open(LUA .. "../scripts/Deadhide_Items.txt", "r")
+    local text = f and f:read("a") or ""
+    if f then f:close() end
+    for _, id in ipairs({ "FreshHideMask", "HideMask" }) do
+        local block = text:match("item " .. id .. "\n(.-)\n    }")
+        check(id .. ": hides the wearer's name", block and block:find("Tags = base:isdisguise,", 1, true) ~= nil)
+    end
 end
 
 print(string.format("\n%d PASS, %d FAIL", pass, fail))

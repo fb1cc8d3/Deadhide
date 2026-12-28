@@ -472,6 +472,16 @@ do
     check("ledger: the recipe asks", block and block:find("OnTest = DeadhideRecipe.isBlank,", 1, true) ~= nil)
 end
 
+-- 0.4.2: read once, the ledger says "Reread" and its mood effects do not come again: the game knows a text by the title that
+-- this function writes on it (ISReadABook). Its 85 recipe magazines all name it.
+do
+    local f = assert(io.open(LUA .. "../scripts/Deadhide_Items.txt")); local text = f:read("*a"); f:close()
+    local book = text:match("item TannersLedger%s*(%b{})") or ""
+    check("ledger: titled like the game's recipe magazines", book:find("OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,", 1, true) ~= nil)
+    local down = text:match("item FreshHidePonchoDOWN%s*(%b{})") or ""
+    check("fresh poncho, hood down: half of the neck's protection, like the tanned one", down:find("NeckProtectionModifier = 0.5,", 1, true) ~= nil)
+end
+
 -- 0.4.0: a book gives short names, and the game looks for them in module Base only. The two station recipes keep their
 -- module and their text: the game cancels a hide that is tanning or drying when its recipe has changed.
 do
@@ -619,6 +629,45 @@ do
     command("gaits", b, {})
     command("gaits", c, {})
     check("an id given to a new player at once: not seen walking like the dead", #last()[4].list == 0, #last()[4].list)
+end
+
+-- ------------------------------------------------------------------ a fresh piece from an old hide (0.4.2)
+do
+    local days, now = 2.5, 1000
+    local piece = { md = {} }
+    function piece:getModData() return self.md end
+    local shared = {
+        MADE_AT = "DeadhideMadeAt",
+        option = function() return days end,
+        isFresh = function() return true end,
+        ms = function() return 0 end,
+    }
+    local env = setmetatable({
+        require = function() return shared end, isServer = function() return false end,
+        instanceof = function() return true end,
+        getGameTime = function() return { getWorldAgeHours = function() return now end } end,
+    }, { __index = _G })
+    assert(loadfile(LUA .. "shared/Deadhide_Recipes.lua", "t", env))()
+    local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end
+    local function hide(age)
+        return { getFullType = function() return "Deadhide.ZombieHide" end, getAge = function() return age end }
+    end
+    -- the share of its life a piece starts with, cut from hides of these ages (days)
+    local function left(...)
+        local hides = {}
+        for _, age in ipairs({ ... }) do table.insert(hides, hide(age)) end
+        env.DeadhideRecipe.onCreateFresh({ getAllConsumedItems = function() return list(hides) end,
+            getAllCreatedItems = function() return list({ piece }) end }, nil)
+        return 1 - (now - piece.md[shared.MADE_AT]) / (days * 24)
+    end
+    local function near(a, b) return math.abs(a - b) < 1e-9 end
+    check("fresh piece: a new hide gives its whole life", near(left(0), 1), left(0))
+    check("fresh piece: the oldest hide counts", near(left(0.5, 1.25), 0.5), left(0.5, 1.25))
+    check("fresh piece: a hide about to rot still gives a tenth", near(left(2.6), 0.1) and near(left(2.99), 0.1), left(2.99))
+    days = 0.5
+    check("fresh piece: also with the shortest life", near(left(1), 0.1), left(1))
+    days = 30
+    check("fresh piece: a long life is left alone", near(left(2.99), 1 - 2.99 / 30), left(2.99))
 end
 
 -- ------------------------------------------------------------------ the server's messages, in split screen

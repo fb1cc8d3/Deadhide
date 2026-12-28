@@ -1,4 +1,4 @@
--- Deadhide: skin a zombie's corpse with a butchering blade (tag base:butcheranimal: knives, cleavers, axes).
+-- Deadhide: skin a zombie's corpse with a butchering blade (tag base:butcheranimal: knives, cleavers, machetes, hatchets).
 -- A fresh hide (two with luck and Butchering), a zombie brain, Butchering and Mimicry XP, blood on the skinner.
 --
 -- Build 42 timed action, shared: in multiplayer the player's game runs it (animation, sound, progress bar) and the

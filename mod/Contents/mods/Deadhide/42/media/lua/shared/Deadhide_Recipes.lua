@@ -32,6 +32,11 @@ if isServer() then
 end
 
 -- A fresh piece is as old as the oldest hide it was cut from (food age, in days): its life (FreshDays) starts then.
+-- The food age already holds the game's rot speed option (FoodRotSpeed) and the cold the hide was kept in.
+-- 0.4.2: a hide rots away at 3 days (Deadhide_Items.txt) but a piece lives 2.5 by default: cut in the last 12 hours
+-- from a hide the game did not call rotten, it fell apart at the next check. It now keeps a tenth of its life.
+local LEAST_LIFE = 0.1
+
 function DeadhideRecipe.onCreateFresh(craftRecipeData, character)
     local now = getGameTime():getWorldAgeHours()
     local age = 0
@@ -42,6 +47,7 @@ function DeadhideRecipe.onCreateFresh(craftRecipeData, character)
             age = math.max(age, item:getAge())
         end
     end
+    age = math.min(age, Deadhide.option("FreshDays") * (1 - LEAST_LIFE))
     local created = craftRecipeData:getAllCreatedItems()
     for i = 0, created:size() - 1 do
         local item = created:get(i)

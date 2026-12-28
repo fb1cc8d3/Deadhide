@@ -2,7 +2,7 @@
 
 <img src="docs/images/banniere.png" width="100%" alt="Deadhide, like a 1993 horror VHS cover: a Corpse Tanner in a dead hide mask by torchlight, the horde behind. They stop. They stare. Then they charge.">
 
-Version 0.4.1 - a Project Zomboid **Build 42** mod · Steam Workshop: [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[Version française](README.fr.md)*
+Version 0.4.2 - a Project Zomboid **Build 42** mod · Steam Workshop: [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[Version française](README.fr.md)*
 
 Skin the dead, tan their hide and wear it: zombies hesitate before they charge. Learn to walk like one of them, and at
 the top of the skill you can cross a horde unseen. A new profession and a skill of its own.
@@ -61,7 +61,8 @@ Two ways to dress:
    your clothes. A corpse is skinned once.
 2. **Fresh pieces** (crafting menu, next to a work surface): with a sharp knife or scissors, *Cut Fresh Dead Hide
    Mask* (1 hide) or *Cut Fresh Dead Hide Poncho* (2 hides). The piece is as old as its hide: a hide one day old makes
-   a piece that rots one day sooner.
+   a piece that rots one day sooner. Even from an old hide, it lasts at least 6 hours. The game's fridge keeps a hide
+   fresh five times longer.
 3. **Tanned pieces**:
    - brain tan comes from the game's recipe, which takes the zombie brain;
    - *Tan Dead Hide* in the game's **tannin barrel** gives a **Wet Tanned Dead Hide** (and the bowl back);
@@ -73,14 +74,16 @@ Two ways to dress:
 These seven recipes must be learnt. The **Corpse Tanner** profession knows them from the start. Other characters learn
 them from **The Corpse Tanner's Ledger**:
 
-| Where | Chance per piece of furniture |
+| Where | Chance per piece of furniture (1) |
 |---|---|
-| Butcher shops (shelves) | ≈ 7.8 % |
-| Hunting, camping and fishing stores (counters, shelves) | ≈ 7.8 % |
-| Sewing stores and tailoring workshops | ≈ 3.9 % |
-| Bookstores (outdoors shelf) | ≈ 3.9 % |
-| Libraries | ≈ 2 % |
-| Homes: attics, closets, garages, living rooms | ≈ 0.8 % |
+| Sewing stores and tailoring workshops (side tables) | ≈ 2.4 % |
+| Bookstores (outdoors shelf, one per store) | ≈ 2.4 % |
+| Butcher shops (shelves) | ≈ 1.5 % |
+| Libraries (outdoors shelf, one per library) | ≈ 1.2 % |
+| Hunting, camping and fishing stores (counters, shelves) | ≈ 1 % |
+| Homes: attics, closets, garages, living rooms | less than 0.01 % |
+
+(1) With the game's *Apocalypse* preset (recipe loot: 0.6). The option *Ledger loot* multiplies these chances.
 
 A tanner can also write one, *Write the Corpse Tanner's Ledger*, with a pencil or a pen, in a notebook or a journal with
 nothing written in it.
@@ -136,7 +139,8 @@ who does what in multiplayer, and all the tests: [docs/technical.md](docs/techni
 
 - Works in single player, on a dedicated server and in a hosted game. The server creates the items, rots the fresh pieces
   and gives the sickness and the XP; each player's game makes its own zombies hesitate.
-- The other players see you walk like the dead.
+- The other players see you walk like the dead. With the game's *Username Disguises* server option on, the mask also hides
+  your name from them.
 - **Tried** in game in the three modes, on one computer (dedicated server with two players), not yet by players on
   separate computers.
 - **Good to know**: like the game's own masks, the mask often fell off when a zombie hit the player, which ends the

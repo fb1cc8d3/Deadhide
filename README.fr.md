@@ -2,7 +2,7 @@
 
 <img src="docs/images/banniere.fr.png" width="100%" alt="Deadhide, comme une jaquette de cassette VHS d'horreur de 1993 : un Tanneur de cadavres en masque de peau morte à la lueur d'une torche, la horde derrière. Ils s'arrêtent. Ils fixent. Puis ils chargent.">
 
-Version 0.4.1 - un mod Project Zomboid **Build 42** · Workshop Steam : [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[English version](README.md)*
+Version 0.4.2 - un mod Project Zomboid **Build 42** · Workshop Steam : [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[English version](README.md)*
 
 Dépecez les morts, tannez leur peau et portez-la : les zombies hésitent avant de charger. Apprenez à marcher comme eux,
 et au sommet de la compétence vous traversez une horde sans être vu. Un nouveau métier et une compétence à part.
@@ -62,7 +62,8 @@ Deux façons de s'habiller :
    un **Cerveau de zombie**, et un peu de sang sur vos vêtements. Un cadavre ne se dépèce qu'une fois.
 2. **Pièces fraîches** (menu d'artisanat, près d'un plan de travail) : avec un couteau tranchant ou des ciseaux,
    *Tailler un masque en peau de mort fraîche* (1 peau) ou *Tailler un poncho en peau de mort fraîche* (2 peaux). La
-   pièce a l'âge de la peau : une peau vieille d'un jour donne une pièce qui pourrit un jour plus tôt.
+   pièce a l'âge de la peau : une peau vieille d'un jour donne une pièce qui pourrit un jour plus tôt. Même taillée dans
+   une vieille peau, elle dure au moins 6 heures. Au réfrigérateur du jeu, une peau vieillit cinq fois moins vite.
 3. **Pièces tannées** :
    - le **Bol de tannin de cerveau** se fait avec la recette du jeu, qui accepte le cerveau de zombie ;
    - *Tanner une peau de mort* au **Baril de tanin** du jeu donne une **Peau de mort tannée humide** (et le bol
@@ -75,14 +76,16 @@ Deux façons de s'habiller :
 Ces sept recettes s'apprennent. Le métier de **Tanneur de cadavres** les connaît dès le départ. Les autres
 personnages les apprennent dans **Le registre du tanneur de cadavres** :
 
-| Où | Chance par meuble |
+| Où | Chance par meuble (1) |
 |---|---|
-| Boucheries (étagères) | ≈ 7,8 % |
-| Magasins de chasse, de camping et de pêche (comptoirs, étagères) | ≈ 7,8 % |
-| Merceries et ateliers de couture | ≈ 3,9 % |
-| Librairies (rayon plein air) | ≈ 3,9 % |
-| Bibliothèques | ≈ 2 % |
-| Maisons : greniers, placards, garages, salons | ≈ 0,8 % |
+| Merceries et ateliers de couture (dessertes) | ≈ 2,4 % |
+| Librairies (étagère plein air, une par magasin) | ≈ 2,4 % |
+| Boucheries (étagères) | ≈ 1,5 % |
+| Bibliothèques (étagère plein air, une par bibliothèque) | ≈ 1,2 % |
+| Magasins de chasse, de camping et de pêche (comptoirs, étagères) | ≈ 1 % |
+| Maisons : greniers, placards, garages, salons | moins de 0,01 % |
+
+(1) Avec le préréglage *Apocalypse* du jeu (butin des recettes : 0,6). L'option *Registre dans le butin* multiplie ces chances.
 
 Un tanneur peut aussi en écrire un, *Écrire le registre du tanneur de cadavres*, avec un crayon ou un stylo, dans un
 objet « Calepin » ou « Notes » où rien n'est écrit.
@@ -143,7 +146,8 @@ n'est remplacé. Le détail, qui fait quoi en multijoueur, et tous les essais :
 
 - Marche en solo, sur serveur dédié et en partie hébergée. Le serveur crée les objets, fait pourrir les pièces
   fraîches et donne la maladie et l'expérience ; le jeu de chaque joueur fait hésiter ses propres zombies.
-- Les autres joueurs voient votre démarche de zombie.
+- Les autres joueurs voient votre démarche de zombie. Si le serveur a activé l'option *Username Disguises* du jeu, le masque
+  leur cache aussi votre nom.
 - **Essayé** en jeu dans les trois modes, sur un seul ordinateur (serveur dédié à deux joueurs), pas encore par des
   joueurs sur des ordinateurs séparés.
 - **Bon à savoir** : comme les masques du jeu, le masque tombait souvent quand un zombie frappait le joueur, ce qui

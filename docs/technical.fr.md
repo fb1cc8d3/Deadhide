@@ -122,7 +122,7 @@ Sur le banc de pz-modkit, en décembre 2026.
 
 ## Essais hors du jeu
 
-- `lua tests/sim_deadhide.lua` : une partie simulée dans l'ordre réel des images. Ses 278 vérifications couvrent :
+- `lua tests/sim_deadhide.lua` : une partie simulée dans l'ordre réel des images. Ses 286 vérifications couvrent :
   - les niveaux, les pièces, la distance ; marcher, s'accroupir, rester immobile, marcher comme un zombie (0.4.0) ;
   - la démarche de zombie : touche, menu, blessures, les autres joueurs, un nouveau personnage après une mort (0.4.0) ;
   - les témoins et l'oubli, une partie en pause (0.3.3) ;
@@ -132,7 +132,7 @@ Sur le banc de pz-modkit, en décembre 2026.
   - 20 zombies à la fois ;
   - l'invisibilité au niveau 10 : la course, les coups dans le vide et sur un zombie, l'état des pièces et la pluie,
     une pièce retirée, le chapeau d'un zombie qui tombe.
-- `lua tests/sim_server.lua` (124 vérifications) : la pourriture, la maladie (aussi avec des minutes sautées, et pour des jours de 15 minutes à 24 heures),
+- `lua tests/sim_server.lua` (131 vérifications) : la pourriture (aussi d'une pièce taillée dans une vieille peau, 0.4.2), la maladie (aussi avec des minutes sautées, et pour des jours de 15 minutes à 24 heures),
   l'expérience et son plafond, les cadavres qui se dépècent et les contrôles de l'action, en solo, sur serveur et
   dans le jeu d'un joueur ; le menu des recettes du registre (0.4.0) ; l'horloge du serveur reculée d'une heure (0.4.1).
 - `lua tests/sim_settings.lua` (0.4.1) : la touche retrouvée dans un `ModOptions.ini` que le jeu a collé sur une seule ligne, ce

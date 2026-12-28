@@ -1,6 +1,6 @@
 {
     "IGUI_perks_Deadhide_Mimicry": "Mimétisme",
-    "IGUI_perks_Deadhide_Mimicry_Description": "Passer pour un mort quand vous portez sa peau. Plus il est haut, plus un zombie hésite avant de charger, et plus vous pouvez approcher avant qu'il vous voie d'office. Immobile ou accroupi, ils vous regardent moins. Au niveau 3, vous apprenez à marcher comme un zombie, de mieux en mieux à chaque niveau. Au niveau 10, avec le masque et le poncho, les zombies ne vous voient plus du tout tant que vous faites le mort.",
+    "IGUI_perks_Deadhide_Mimicry_Description": "Passer pour un mort quand vous portez sa peau. Plus il est haut, plus un zombie hésite avant de charger, et plus vous pouvez approcher avant qu'il vous voie d'office. Quand vous restez immobile ou en position accroupie, ils vous regardent moins. Au niveau 3, vous apprenez à marcher comme un zombie, de mieux en mieux à chaque niveau. Au niveau 10, avec le masque et le poncho, les zombies ne vous voient plus du tout tant que vous faites le mort.",
     "IGUI_Deadhide_Skinning": "Dépeçage",
     "IGUI_Deadhide_FellApart": "Pièce tombée en lambeaux : %1.",
     "IGUI_Deadhide_ShuffleLearned": "Vous savez marcher comme un zombie",

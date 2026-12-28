@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <animNode>
-	<m_Name>Deadhide_ShuffleIdle</m_Name>
+	<m_Name>Deadhide_ShuffleStand</m_Name>
 	<m_ConditionPriority>5</m_ConditionPriority>
 	<m_AnimName>Zombie_Idle</m_AnimName>
 	<m_BlendTime>0.30</m_BlendTime>

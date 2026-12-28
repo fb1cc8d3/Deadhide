@@ -114,7 +114,7 @@ On the pz-modkit bench, December 2026.
 
 ## Tests without the game
 
-- `lua tests/sim_deadhide.lua`: a simulated game in the real order of frames. Its 278 checks cover:
+- `lua tests/sim_deadhide.lua`: a simulated game in the real order of frames. Its 286 checks cover:
   - levels, pieces, distance; walking, crouching, standing still, walking like the dead (0.4.0);
   - the walk of the dead: key, menu, wounds, the other players, a new character after a death (0.4.0);
   - witnesses and forgetting, a paused game (0.3.3);
@@ -124,7 +124,7 @@ On the pz-modkit bench, December 2026.
   - 20 zombies at once;
   - invisibility at level 10: running, strikes and hits, the set's condition and rain, a piece taken off, a zombie's
     hat knocked off.
-- `lua tests/sim_server.lua` (124 checks): rot, sickness (also with skipped minutes, and for days of 15 minutes to 24 hours), the XP and its cap, which corpses
+- `lua tests/sim_server.lua` (131 checks): rot (also of a piece cut from an old hide, 0.4.2), sickness (also with skipped minutes, and for days of 15 minutes to 24 hours), the XP and its cap, which corpses
   can be skinned and the skinning action's checks, in single player, on a server and in a player's game; the ledger's
   recipe menu (0.4.0); the server's clock set back an hour (0.4.1).
 - `lua tests/sim_settings.lua` (0.4.1): the key found again in a `ModOptions.ini` that the game glued into one line, which it does

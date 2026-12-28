@@ -2,7 +2,7 @@
 --
 -- From ShuffleLevel on, a player who wears a piece of the mod walks and stands like a zombie: the game's own zombie
 -- animations, which its human skeleton also loads (scripts/generated/animations_meshes.txt, mesh "Human"). The nodes
--- are media/AnimSets/player/movement/Deadhide_Shuffle*.xml and idle/Deadhide_ShuffleIdle.xml; they play while these
+-- are media/AnimSets/player/movement/Deadhide_Shuffle*.xml and idle/Deadhide_ShuffleStand.xml; they play while these
 -- variables are set, before the game's own walks (m_ConditionPriority 5, under a parachute's canopy or a rider's seat):
 --   DeadhideShuffle    true while the player walks like the dead
 --   DeadhideGait       which walk (Gait.STYLES), "" for none

@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.4.2 (28 décembre 2026)
+
+- **Corrigé : immobile en démarche de mort, le personnage finissait par faire un geste de vivant.** Au bout d'une minute environ, il
+  se redressait et croisait les bras quelques secondes. Il reste maintenant courbé tant que la démarche est active. Le
+  camouflage, lui, n'était pas touché.
+- **Corrigé : le masque ne cachait pas votre nom** sur un serveur qui active l'option du jeu *Username Disguises* (éteinte
+  d'origine). Il le cache maintenant, frais ou tanné, comme les masques du jeu.
+- **Corrigé : une pièce taillée dans une vieille peau tombait aussitôt en lambeaux.** Une peau pourrit en 3 jours, une pièce fraîche en 2,5 :
+  pendant les douze dernières heures, le menu acceptait la peau et vous perdiez tout. La pièce dure maintenant au moins un dixième
+  de sa durée (6 heures de jeu aux réglages d'origine).
+- **Corrigé : relire *Le registre du tanneur de cadavres* changeait votre humeur à chaque fois** (moins d'ennui, plus de stress). Le menu
+  dit maintenant « Relire », et une relecture ne fait plus rien, comme pour les revues du jeu. Vaut pour les registres créés après cette
+  version. Sur un serveur, le jeu redonne l'effet de toutes ses revues à chaque lecture : le registre fait comme elles.
+- **Corrigé : les chances de trouver ce registre étaient très surestimées** dans le README et sur la page du Workshop (7,8 % par étagère de
+  boucherie : c'est 1,5 %). Les chances elles-mêmes n'ont pas changé.
+- **Corrigé : sans lame, le menu conseillait une hache**, qui ne sert pas à dépecer. Il cite maintenant le couteau, le couperet, la
+  machette et la hachette.
+- **Corrigé : en espagnol et en portugais**, l'option d'invisibilité demandait une tenue « en bon état ». Un état correct (30 %) suffit.
+- Textes : phrases sans accord au masculin en français ; négations que la police chinoise du jeu effaçait.
+- Le poncho frais, capuche baissée, protège le cou à moitié, comme le poncho tanné.
+- Technique : `OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine` écrit sur le registre le titre que le jeu reconnaît.
+- Technique : le jeu joue les gestes d'ennui par-dessus toute animation dont le nom contient « Idle ». `Deadhide_ShuffleIdle` s'appelle
+  maintenant `Deadhide_ShuffleStand`. Essai hors jeu ajouté pour les six animations.
+- Essayé en jeu en 42.23.0, en solo, sur serveur dédié et en partie hébergée : aucun geste en presque trois minutes. Le
+  masque : sur serveur dédié, l'autre joueur lit « Personne mystérieuse », puis de nouveau le nom une fois le masque retiré. Vieille
+  peau (2,6 et 2,9 jours) : dans les trois modes, le masque est fait, passe à 1 sur 10 et tient ses 6 heures.
+  Registre lu deux fois dans les trois modes ; en solo, la relecture ne touche plus ni l'ennui ni le stress.
+
 ## 0.4.1 (28 décembre 2026)
 
 - **Corrigé : la touche choisie pour la démarche de zombie se perdait.** Il suffisait d'ouvrir les Options du jeu quand le
