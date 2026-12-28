@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.4.1 (28 décembre 2026)
+
+- **Corrigé : la touche choisie pour la démarche de zombie se perdait.** Il suffisait d'ouvrir les Options du jeu quand le
+  mod n'était pas actif (au menu principal, dans une partie ou sur un serveur sans lui) et de cliquer sur *Accepter* : elle
+  revenait au 9. C'est un défaut du jeu, qui touche tous les mods ; Deadhide garde maintenant sa propre copie.
+- **Corrigé : avec un jour de 3 heures ou plus, les peaux fraîches ne rendaient plus malade.** Le jeu fait baisser cette maladie
+  en temps réel ; le mod comptait la sienne pour un jour de 1 h 30. Avec un jour de 15 minutes, elle montait 6 fois trop
+  vite. Une peau fraîche rend maintenant malade comme les cadavres du jeu, quelle que soit la durée du jour. Rien ne change au
+  réglage d'origine.
+- **Corrigé : l'horloge de l'ordinateur remise en arrière pendant une partie** arrêtait la démarche de zombie, ou l'expérience
+  de Mimétisme sur un serveur, le temps du recul. Rare.
+- **Corrigé : sous un parapluie ouvert, la pluie affaiblissait quand même le camouflage**, alors que le parapluie garde vos
+  vêtements au sec. Il ne compte plus que l'humidité des pièces.
+- **Texte de *Mémoire des témoins*** : « au niveau 10, seule la course vous trahit » ne vaut que si vous êtes invisible (les deux
+  pièces, en bon état et sèches, option cochée). L'infobulle et le README le disent.
+
+Technique :
+- Quand on accepte les Options sans le mod, le jeu (42.23) vide `ModOptions.ini` si aucun mod actif n'a de réglages
+  (`MainOptions` ne l'a alors pas lu) ; sinon il y recolle les lignes des mods inactifs sans fin de ligne, et ne sait plus les
+  relire. `Deadhide_Gait.lua` (`readOptions`, `keepOptions`) garde sa propre copie, `Deadhide_options.ini`, et relit les deux avant le jeu.
+- `Deadhide_Shared.lua` (`Deadhide.ms`) : une heure qui ne recule pas, prise par tous les délais du mod.
+- `Deadhide_Shared.lua` (`Deadhide.underUmbrella`) : un objet tenu dont `isProtectFromRainWhileEquipped()` est vrai.
+- `Deadhide_Server.lua` (`Server.gameDecay`) : 2 × `getMinutesPerDay()` au lieu de 180.
+- Essais hors du jeu : `sim_server.lua` (124 vérifications), `sim_settings.lua` (nouveau).
+
+Essais en jeu (28 décembre 2026, jeu 42.23.0). Solo : la touche choisie, puis les Options acceptées dans une partie sans le mod
+(`ModOptions.ini` tombe à 0 octet), puis retour avec le mod : elle est là. Horloge reculée d'une heure : la démarche s'arrête bien
+quand on retire les pièces. Maladie des peaux fraîches avec un jour en temps réel, masque et poncho frais : elle monte de 1,8 par
+minute en solo, sur serveur dédié et en partie hébergée, autant par seconde réelle qu'avec un jour de 1 h 30. Averse et parapluie,
+dans les trois modes : camouflage entier parapluie ouvert, 60 % une fois rangé, pareil vu par l'autre joueur (avec la 0.4.0, 60 %
+dans les deux cas).
+
 ## 0.4.0 (28 décembre 2026)
 
 **Faites le mort : la démarche de zombie, et un équilibre revu.** Porter la peau des morts ne suffit plus, il faut aussi

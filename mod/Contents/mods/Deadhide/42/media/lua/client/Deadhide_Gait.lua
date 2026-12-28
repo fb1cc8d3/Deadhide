@@ -46,9 +46,55 @@ local others = {}    -- [online id] = { on, style, speed }
 local nextRefresh, nextOthers = 0, 0
 local asked = false
 
+-- 0.4.1: the game (42.23) loses the settings of the mods that are not active when its Options are accepted. ModOptions.ini is
+-- emptied if no active mod has settings (MainOptions has not read it then); else their lines are glued into one, which it
+-- cannot read any more. So the mod keeps its own copy. It reads both before the game does; a sound line, which the game
+-- reads afterwards, wins.
+local OWN_FILE = "Deadhide_options.ini"
+
+local function optionHead(options, option)
+    return option.type .. "|" .. options.modOptionsID .. "|" .. option.id .. "|"
+end
+
+local function readOptions(options)
+    for _, name in ipairs({ "ModOptions.ini", OWN_FILE }) do
+        local file = getFileReader(name, false)
+        local line = file and file:readLine()
+        local found = {}
+        while line do
+            for _, option in ipairs(options.data or {}) do
+                local _, last = string.find(line, optionHead(options, option), 1, true)
+                local digits = last and not found[option.id] and string.match(string.sub(line, last + 1), "^%d+")
+                if digits then
+                    found[option.id] = true
+                    option.key = tonumber(digits)
+                end
+            end
+            line = file:readLine()
+        end
+        if file then file:close() end
+    end
+end
+
+-- The copy: at each "Accept", and when a game or the main menu starts, once the game has read ModOptions.ini.
+local function keepOptions(options)
+    local file = getFileWriter(OWN_FILE, true, false)
+    if not file then return end
+    for _, option in ipairs(options.data or {}) do
+        local value = option.element and option.element.keyCode or option.key
+        file:write(optionHead(options, option) .. tostring(value) .. "\r\n")
+    end
+    file:close()
+end
+
 local options = PZAPI.ModOptions:create("Deadhide", "Deadhide")
 Gait.key = options:addKeyBind("shuffle", getText("UI_Deadhide_ShuffleKey"), Keyboard.KEY_9,
     getText("UI_Deadhide_ShuffleKey_tooltip"))
+readOptions(options)
+options.apply = keepOptions
+local function keepNow() keepOptions(options) end
+Events.OnMainMenuEnter.Add(keepNow)
+Events.OnGameStart.Add(keepNow)
 
 -- ---------------------------------------------------------------- this game's players
 -- True if this player could walk like the dead now: a piece worn and the level.
@@ -176,7 +222,7 @@ function Gait.toggle(player)
     player:getModData()[Gait.OFF] = not on or nil
     keep(player)
     HaloTextHelper.addText(player, getText(on and "IGUI_Deadhide_ShuffleOn" or "IGUI_Deadhide_ShuffleOff"))
-    Gait.refresh(player, getTimestampMs())
+    Gait.refresh(player, Deadhide.ms())
 end
 
 -- ---------------------------------------------------------------- the other players (multiplayer)
@@ -202,7 +248,7 @@ local function applyOthers()
 end
 
 local function onTick()
-    local now = getTimestampMs()
+    local now = Deadhide.ms()
     -- before this game says how its own players walk: the server forgets the asking player's walk when it answers
     if isClient() and not asked and getPlayer() then
         asked = true

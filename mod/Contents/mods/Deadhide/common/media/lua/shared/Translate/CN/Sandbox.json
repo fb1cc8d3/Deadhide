@@ -25,7 +25,7 @@
     "Sandbox_Deadhide_ShuffleLevel": "死者的步态, 所需等级",
     "Sandbox_Deadhide_ShuffleLevel_tooltip": "学会像僵尸一样走路的拟态等级 (11: 永远学不会).",
     "Sandbox_Deadhide_WitnessSeconds": "目击者记忆 (秒)",
-    "Sandbox_Deadhide_WitnessSeconds_tooltip": "看到你奔跑, 攻击或开枪的僵尸会扑过来, 并在这段时间内看穿你身上的皮. 等级 10 时, 只有奔跑会暴露你.",
+    "Sandbox_Deadhide_WitnessSeconds_tooltip": "看到你奔跑, 攻击或开枪的僵尸会扑过来, 并在这段时间内看穿你身上的皮. 等级 10 时, 若你处于隐形状态, 只有奔跑会暴露你.",
     "Sandbox_Deadhide_MimicryXP": "拟态经验获取倍率",
     "Sandbox_Deadhide_MimicryXP_tooltip": "在全局经验倍率关闭时使用, 和游戏自带技能的倍率一样.",
     "Sandbox_Deadhide_FreshBonus": "新鲜皮件加成",

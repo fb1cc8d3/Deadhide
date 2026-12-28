@@ -2,7 +2,7 @@
 
 <img src="docs/images/banniere.fr.png" width="100%" alt="Deadhide, comme une jaquette de cassette VHS d'horreur de 1993 : un Tanneur de cadavres en masque de peau morte à la lueur d'une torche, la horde derrière. Ils s'arrêtent. Ils fixent. Puis ils chargent.">
 
-Version 0.4.0 - un mod Project Zomboid **Build 42** · Workshop Steam : [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[English version](README.md)*
+Version 0.4.1 - un mod Project Zomboid **Build 42** · Workshop Steam : [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[English version](README.md)*
 
 Dépecez les morts, tannez leur peau et portez-la : les zombies hésitent avant de charger. Apprenez à marcher comme eux,
 et au sommet de la compétence vous traversez une horde sans être vu. Un nouveau métier et une compétence à part.
@@ -100,11 +100,11 @@ objet « Calepin » ou « Notes » où rien n'est écrit.
   décomposition sur la santé » (rien si elle est sur « Aucun »). Un masque qui filtre l'odeur des cadavres en
   protège.
 - **Pluie** : une pièce mouillée, ou la pluie qui vous tombe dessus dehors, perd jusqu'à la moitié de son camouflage.
-  En voiture, la pluie ne compte pas.
+  En voiture ou sous un parapluie ouvert, la pluie ne compte pas.
 - **Pas d'hésitation** si vous courez, sprintez, frappez ou tirez pendant qu'il vous regarde, ni si vous êtes trop
   près. Un zombie qui vous a vu vous trahir, ou que vous avez frappé, devient un **témoin** : il charge aussitôt et
-  voit à travers la peau pendant 2 minutes. Au niveau 10, seule la course vous trahit, et seul le zombie que vous
-  frappez se retourne contre vous.
+  voit à travers la peau pendant 2 minutes. Au niveau 10, avec une tenue qui vous rend invisible, seule la course vous
+  trahit, et seul le zombie que vous frappez se retourne contre vous.
 - Un zombie qui a commencé à charger ne s'arrête pas parce que vous vous arrêtez : sortez de sa vue.
 - Chaque zombie qui hésite devant vous donne de l'expérience de **Mimétisme** : 1 en marche normale, 2 accroupi ou
   immobile, 3 avec la démarche de zombie, 40 par heure au plus, avant le multiplicateur de compétence du jeu (un

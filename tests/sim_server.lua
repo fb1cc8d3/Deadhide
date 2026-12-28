@@ -102,7 +102,9 @@ local function newServer(side, sandbox)
     end })
     env.isClient = function() return false end
     env.isServer = function() return side == "server" end
-    env.getGameTime = function() return { getWorldAgeHours = function() return g.hours end } end
+    env.getGameTime = function()
+        return { getWorldAgeHours = function() return g.hours end, getMinutesPerDay = function() return g.day or 90 end }
+    end
     env.getTimestampMs = function() return g.ms end   -- real-time clock (the 2 s limit of the slip messages)
     env.getOnlinePlayers = function() return list(g.players) end
     env.IsoPlayer = { getPlayers = function() return list(g.players) end }
@@ -312,6 +314,26 @@ do
         g4.Server.sicknessPerMinute(1))
 end
 
+-- 0.4.1: the length of the day. The game takes 0.072 a second off, whatever the day (0.0015 x 48), so 0.27 a minute with
+-- a day of 1 h 30 and 4.32 with a day in real time; a fresh piece adds the same in a second for every day.
+do
+    for _, day in ipairs({ 15, 60, 90, 180, 240, 1440 }) do
+        local g = newServer("server")
+        g.day = day
+        local p = player("lou", { item("Deadhide.FreshHideMask") })
+        p.worn[p.items[1]] = true
+        g.players = { p }
+        local seconds = day * 60 / 1440
+        for _ = 1, 20 do
+            p.sick = math.max(0, p.sick - 0.072 * seconds)   -- no corpse around
+            minute(g)
+        end
+        local expected = 20 * seconds * 0.0567 / 3.75
+        check("sickness: a day of " .. day .. " minutes, 20 in-game minutes", math.abs(p.sick - expected) < 1e-6,
+            p.sick .. " instead of " .. expected)
+    end
+end
+
 -- 0.3.2: a fast server skips calls of EveryOneMinute; the doses count the minutes since the last one
 do
     local g = newServer("server")
@@ -321,7 +343,7 @@ do
     local perMinute = g.Server.sicknessPerMinute(1)
     -- an hour with one call in three skipped, the game taking 0.27 off each minute (no corpse around)
     for i = 1, 60 do
-        p.sick = math.max(0, p.sick - g.Server.GAME_DECAY)
+        p.sick = math.max(0, p.sick - g.Server.gameDecay())
         minute(g, i % 3 == 0 and i < 60)
     end
     check("skipped minutes: an hour gives 60 minutes of sickness", math.abs(p.sick - 60 * perMinute) < 1e-6,
@@ -335,7 +357,7 @@ do
     -- the game's decrease is given back over the minutes skipped, not past them
     for _ = 1, 3 do minute(g) end
     before = p.sick
-    p.sick = p.sick - 2 * g.Server.GAME_DECAY
+    p.sick = p.sick - 2 * g.Server.gameDecay()
     minute(g, true)
     minute(g)
     check("skipped minutes: the decrease of 2 minutes is given back", math.abs(p.sick - before - 2 * perMinute) < 1e-6,
@@ -345,7 +367,7 @@ do
     minute(g, true)
     minute(g)
     check("skipped minutes: no more than 2.5 minutes of the game's decrease",
-        math.abs(p.sick - (before - 5 + 2.5 * g.Server.GAME_DECAY + 2 * perMinute)) < 1e-6, p.sick - before)
+        math.abs(p.sick - (before - 5 + 2.5 * g.Server.gameDecay() + 2 * perMinute)) < 1e-6, p.sick - before)
     -- a player who leaves and comes back hours later starts from a first dose (one minute, nothing given back)
     p.sick = 3
     minute(g)
@@ -423,6 +445,11 @@ do
     check("slip: a player who left is forgotten the next minute", totalXp(g, p) == xp + 2, totalXp(g, p) - xp)
     for _ = 1, 10 do command(1, 0) end
     check("slip: still limited once back", totalXp(g, p) == xp + 10, totalXp(g, p) - xp)
+    -- 0.4.1: the server's clock is set back an hour (g.ms), with the messages already ahead of it
+    g.hours, xp = g.hours + 1, totalXp(g, p)
+    g.ms = g.ms - 3600000
+    for _ = 1, 5 do command(1) end
+    check("slip: the server's clock set back an hour, the XP still comes", totalXp(g, p) >= xp + 8, totalXp(g, p) - xp)
 end
 
 -- 0.4.0: the ledger is not written over a notebook the player wrote in (OnTest sees each item of the recipe)
@@ -759,7 +786,7 @@ do
         g.players[i].level = 5
     end
     for _ = 1, 300 do
-        for _, p in ipairs(g.players) do p.sick = math.max(0, p.sick - g.Server.GAME_DECAY) end
+        for _, p in ipairs(g.players) do p.sick = math.max(0, p.sick - g.Server.gameDecay()) end
         minute(g)
     end
     check("two players of one name: both are sick from their fresh pieces", g.players[1].sick > 10 and

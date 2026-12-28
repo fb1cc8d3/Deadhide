@@ -104,7 +104,7 @@ local speed = 1     -- single player: how fast time runs. Read here, once a fram
 local jumpAt = -1   -- the clock after its last whole step (a pause, a frozen game): that step is no look
 
 local function onTick()
-    local t = getTimestampMs()
+    local t = Deadhide.ms()
     if lastTick then
         clock = clock + math.max(0, math.min(MAX_STEP_MS, t - lastTick))
         if t - lastTick >= MAX_STEP_MS then

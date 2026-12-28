@@ -2,7 +2,7 @@
 
 <img src="docs/images/banniere.png" width="100%" alt="Deadhide, like a 1993 horror VHS cover: a Corpse Tanner in a dead hide mask by torchlight, the horde behind. They stop. They stare. Then they charge.">
 
-Version 0.4.0 - a Project Zomboid **Build 42** mod · Steam Workshop: [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[Version française](README.fr.md)*
+Version 0.4.1 - a Project Zomboid **Build 42** mod · Steam Workshop: [3854025981](https://steamcommunity.com/sharedfiles/filedetails/?id=3854025981) · *[Version française](README.fr.md)*
 
 Skin the dead, tan their hide and wear it: zombies hesitate before they charge. Learn to walk like one of them, and at
 the top of the skill you can cross a horde unseen. A new profession and a skill of its own.
@@ -94,11 +94,12 @@ nothing written in it.
 - **Fresh pieces**: their condition drops with time, then they fall apart ("… has rotted away"). While worn, each one
   makes you sick like 3 corpses around you, scaled by the game's "Decaying corpse health impact" option (nothing when
   it is "None"). A mask that filters the smell of corpses protects from it.
-- **Rain**: a wet piece, or rain falling on you outside, loses up to half of its camouflage. In a vehicle, the rain does
-  not count.
+- **Rain**: a wet piece, or rain falling on you outside, loses up to half of its camouflage. In a vehicle or under
+  an open umbrella, the rain does not count.
 - **No hesitation** if you run, sprint, strike or shoot while it looks at you, or if you are too close. A zombie that
   saw you give yourself away, or that you hit, becomes a **witness**: it charges at once and sees through the hide for
-  2 minutes. At level 10, only running gives you away, and only the zombie you hit turns on you.
+  2 minutes. At level 10, in an outfit that makes you invisible, only running gives you away, and only the zombie you
+  hit turns on you.
 - A zombie that has started to charge does not stop because you do: get out of its sight.
 - Each zombie that hesitates before you gives **Mimicry** XP: 1 if you walk normally, 2 if you crouch or stand still, 3
   if you walk like the dead, 40 an hour at most, before the game's skill multiplier (a character with no starting points

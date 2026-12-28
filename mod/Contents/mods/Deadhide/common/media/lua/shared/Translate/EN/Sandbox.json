@@ -25,7 +25,7 @@
     "Sandbox_Deadhide_ShuffleLevel": "Walk of the dead, level needed",
     "Sandbox_Deadhide_ShuffleLevel_tooltip": "Mimicry level that teaches you to walk like a zombie (11: never).",
     "Sandbox_Deadhide_WitnessSeconds": "Witnesses remember (seconds)",
-    "Sandbox_Deadhide_WitnessSeconds_tooltip": "A zombie that saw you run, strike or shoot charges, and keeps seeing through your hide this long. At level 10, only running gives you away.",
+    "Sandbox_Deadhide_WitnessSeconds_tooltip": "A zombie that saw you run, strike or shoot charges, and keeps seeing through your hide this long. At level 10, while you are invisible, only running gives you away.",
     "Sandbox_Deadhide_MimicryXP": "Mimicry XP multiplier",
     "Sandbox_Deadhide_MimicryXP_tooltip": "Used when the global XP multiplier is off, like the game's own skill multipliers.",
     "Sandbox_Deadhide_FreshBonus": "Fresh piece bonus",

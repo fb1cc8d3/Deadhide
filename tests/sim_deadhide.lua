@@ -76,6 +76,8 @@ function Player:isAiming() return self.aiming == true end
 function Player:isDraggingCorpse() return self.dragging == true end
 function Player:getPlayerNum() return self.num or 0 end
 function Player:getVehicle() return self.vehicle end
+function Player:getPrimaryHandItem() return self.hand1 end
+function Player:getSecondaryHandItem() return self.hand2 end
 function Player:getModData() self.md = self.md or {}; return self.md end
 function Player:getOnlineID() return self.id or 0 end
 function Player:isEquippedClothing() return true end
@@ -202,6 +204,8 @@ local function newGame(side, sandbox)
     env.Keyboard = { KEY_9 = 10 }
     g.modData = {}
     env.ModData = { getOrCreate = function(name) g.modData[name] = g.modData[name] or {}; return g.modData[name] end }
+    env.getFileReader = function() return nil end   -- ModOptions.ini : voir sim_settings.lua
+    env.getFileWriter = function() return nil end
     env.PZAPI = { ModOptions = { create = function() return { addKeyBind = function(_, _, _, key)
         return { getValue = function() return key end } end } end } }
     env.getNumActivePlayers = function() return #g.players end
@@ -690,6 +694,16 @@ do
     g.rain = 0.2
     local drizzle = g.Deadhide.settings(player(0, 0, { worn = BOTH, outside = true, wet = 60 }))
     check("drizzle on pieces 60 % wet: the wetter counts (0.7)", near(drizzle.power, 0.7, 1e-6), drizzle.power)
+    -- an open umbrella in either hand keeps the rain off (0.4.1); a wet piece still counts, a closed umbrella does nothing
+    g.rain = 1
+    local function thing(open) return { isProtectFromRainWhileEquipped = function() return open end } end
+    for _, case in ipairs({ { "right hand", thing(true), nil, 1 }, { "left hand", thing(false), thing(true), 1 },
+                            { "closed", thing(false), thing(false), 0.5 }, { "wet piece", thing(true), nil, 0.75, 50 } }) do
+        local p = player(0, 0, { worn = BOTH, level = 10, outside = true, wet = case[5] })
+        p.hand1, p.hand2 = case[2], case[3]
+        local s = g.Deadhide.settings(p)
+        check("umbrella, " .. case[1] .. ": power " .. case[4], near(s.power, case[4], 1e-6), s.power)
+    end
     local g2 = newGame("solo", classic({ RainWeakening = 0 }))
     g2.rain = 1
     local off = g2.Deadhide.settings(player(0, 0, { worn = BOTH, outside = true }))

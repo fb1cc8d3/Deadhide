@@ -25,7 +25,7 @@
     "Sandbox_Deadhide_ShuffleLevel": "Andar dos mortos, nível necessário",
     "Sandbox_Deadhide_ShuffleLevel_tooltip": "Nível de Mimetismo que ensina você a andar como um zumbi (11: nunca).",
     "Sandbox_Deadhide_WitnessSeconds": "Memória das Testemunhas (Segundos)",
-    "Sandbox_Deadhide_WitnessSeconds_tooltip": "Um zumbi que viu você correr, golpear ou atirar avança e continua enxergando através da sua pele por esse tempo. No nível 10, só correr te denuncia.",
+    "Sandbox_Deadhide_WitnessSeconds_tooltip": "Um zumbi que viu você correr, golpear ou atirar avança e continua enxergando através da sua pele por esse tempo. No nível 10, se você está invisível, só correr te denuncia.",
     "Sandbox_Deadhide_MimicryXP": "Multiplicador de XP de Mimetismo",
     "Sandbox_Deadhide_MimicryXP_tooltip": "Usado quando o Multiplicador Global está desativado, como os multiplicadores das habilidades do próprio jogo.",
     "Sandbox_Deadhide_FreshBonus": "Bônus das Peças Frescas",

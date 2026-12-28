@@ -9,7 +9,7 @@
 local Deadhide = {}
 
 Deadhide.MOD_ID = "Deadhide"
-Deadhide.VERSION = "0.4.0"
+Deadhide.VERSION = "0.4.1"
 Deadhide.PERK_ID = "Deadhide_Mimicry"   -- media/perks.txt
 
 -- The worn pieces and their share of the camouflage: mask and poncho together give all of it, one piece half. A
@@ -23,6 +23,16 @@ Deadhide.PIECES = {
     ["Deadhide.FreshHidePoncho"] = { slot = "poncho", share = 0.5, fresh = true },
     ["Deadhide.FreshHidePonchoDOWN"] = { slot = "poncho", share = 0.5, fresh = true },
 }
+
+-- 0.4.1: the real time in milliseconds, for every delay of the mod; it never goes back. The computer's clock can (set by
+-- hand, or by the system): a delay of 2 s then lasted as long as the step back, and the walk or the XP waited with it.
+local lastMs, shift = nil, 0
+function Deadhide.ms()
+    local t = getTimestampMs()
+    if lastMs ~= nil and t < lastMs then shift = shift + lastMs - t end
+    lastMs = t
+    return t + shift
+end
 
 Deadhide.MADE_AT = "DeadhideMadeAt"      -- modData of a fresh piece: world age (hours) when the server first saw it
 Deadhide.SKINNED = "DeadhideSkinned"     -- modData of a corpse already skinned
@@ -141,7 +151,12 @@ end
 -- How wet a worn piece is, 0 to 1: its own wetness (the game soaks clothes in the rain), or the rain falling on the
 -- wearer right now when outside. In multiplayer a game may not know the wetness of another player's clothes; the rain
 -- it knows, so the camouflage weakens the same way in every game while it rains. Not in a vehicle: its tile is outside,
--- the player is not.
+-- the player is not. Nor under an open umbrella, which keeps the clothes dry in the game (0.4.1).
+function Deadhide.underUmbrella(player)
+    local one, two = player:getPrimaryHandItem(), player:getSecondaryHandItem()
+    return (one ~= nil and one:isProtectFromRainWhileEquipped()) or (two ~= nil and two:isProtectFromRainWhileEquipped())
+end
+
 function Deadhide.wetness(item, player)
     local wet = 0
     if item and instanceof(item, "Clothing") then
@@ -151,7 +166,7 @@ function Deadhide.wetness(item, player)
         end
     end
     local square = player and player:getCurrentSquare()
-    if square and square:isOutside() and not player:getVehicle() then
+    if square and square:isOutside() and not player:getVehicle() and not Deadhide.underUmbrella(player) then
         local climate = getClimateManager and getClimateManager()
         local rain = climate and climate:getRainIntensity() or 0
         if rain > wet then

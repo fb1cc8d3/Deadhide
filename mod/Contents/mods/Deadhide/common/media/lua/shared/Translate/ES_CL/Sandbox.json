@@ -25,7 +25,7 @@
     "Sandbox_Deadhide_ShuffleLevel": "Andar de los muertos, nivel necesario",
     "Sandbox_Deadhide_ShuffleLevel_tooltip": "Nivel de Mimetismo que te enseña a andar como un zombi (11: nunca).",
     "Sandbox_Deadhide_WitnessSeconds": "Memoria de los testigos (segundos)",
-    "Sandbox_Deadhide_WitnessSeconds_tooltip": "Un zombi que te ha visto correr, golpear o disparar se abalanza, y sigue viendo a través de tu piel durante este tiempo. En el nivel 10, solo correr te delata.",
+    "Sandbox_Deadhide_WitnessSeconds_tooltip": "Un zombi que te ha visto correr, golpear o disparar se abalanza, y sigue viendo a través de tu piel durante este tiempo. En el nivel 10, si eres invisible, solo correr te delata.",
     "Sandbox_Deadhide_MimicryXP": "Multiplicador de XP de Mimetismo",
     "Sandbox_Deadhide_MimicryXP_tooltip": "Se usa cuando el multiplicador global está desactivado, como los multiplicadores de las habilidades del juego.",
     "Sandbox_Deadhide_FreshBonus": "Bonificación de las piezas frescas",

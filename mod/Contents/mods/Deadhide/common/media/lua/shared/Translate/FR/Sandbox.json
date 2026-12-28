@@ -25,7 +25,7 @@
     "Sandbox_Deadhide_ShuffleLevel": "Démarche de zombie, niveau requis",
     "Sandbox_Deadhide_ShuffleLevel_tooltip": "Niveau de Mimétisme qui apprend à marcher comme un zombie (11 : jamais).",
     "Sandbox_Deadhide_WitnessSeconds": "Mémoire des témoins (secondes)",
-    "Sandbox_Deadhide_WitnessSeconds_tooltip": "Un zombie qui vous a vu courir, frapper ou tirer charge, et voit à travers votre peau pendant ce temps. Au niveau 10, seule la course vous trahit.",
+    "Sandbox_Deadhide_WitnessSeconds_tooltip": "Un zombie qui vous a vu courir, frapper ou tirer charge, et voit à travers votre peau pendant ce temps. Au niveau 10, si vous êtes invisible, seule la course vous trahit.",
     "Sandbox_Deadhide_MimicryXP": "Multiplicateur d'XP de Mimétisme",
     "Sandbox_Deadhide_MimicryXP_tooltip": "Utilisé quand le multiplicateur global d'XP est désactivé, comme ceux des compétences du jeu.",
     "Sandbox_Deadhide_FreshBonus": "Bonus des pièces fraîches",

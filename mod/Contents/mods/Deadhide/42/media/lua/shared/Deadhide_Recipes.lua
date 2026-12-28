@@ -15,7 +15,7 @@ local function sendPending()
     if #pending == 0 then
         return
     end
-    local now = getTimestampMs()
+    local now = Deadhide.ms()
     for i = #pending, 1, -1 do
         local p = pending[i]
         if now >= p.at then
@@ -48,7 +48,7 @@ function DeadhideRecipe.onCreateFresh(craftRecipeData, character)
         if Deadhide.isFresh(item) then
             item:getModData()[Deadhide.MADE_AT] = now - age * 24
             if isServer() and character then
-                table.insert(pending, { character = character, item = item, at = getTimestampMs() + SYNC_DELAY_MS })
+                table.insert(pending, { character = character, item = item, at = Deadhide.ms() + SYNC_DELAY_MS })
             end
         end
     end

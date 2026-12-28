@@ -103,21 +103,30 @@ end
 -- corpses nearby add to CharacterStat.FOOD_SICKNESS (0 to 100, the Sick moodle), each frame
 -- 0.0015 x the factor of the "decaying corpse health impact" option x min(corpses - 5, 20) x the frame's time
 -- multiplier; with no corpse around (and no poison) the game takes 0.0015 x multiplier off each frame instead. The
--- multipliers of one in-game minute add up to about 180 (measured on the bench: 0.27 taken off a minute). A worn fresh
--- piece counts as FreshSickness corpses above those 5: each in-game minute the server adds what they would, and gives
--- back what the game took off since its last dose (no more than the game's own decrease), so the piece makes its
--- wearer sick with or without corpses around. A mask that protects from corpses (CorpseSicknessDefense) protects from
--- the piece too.
+-- multipliers of one in-game minute add up to about 180 with a day of 1 h 30 (measured on the bench: 0.27 taken off a
+-- minute), and follow the length of the day: the game counts this sickness in real time. A worn fresh piece counts as
+-- FreshSickness corpses above those 5: each in-game minute the server adds what they would, and gives back what the
+-- game took off since its last dose (no more than the game's own decrease), so the piece makes its wearer sick with or
+-- without corpses around. A mask that protects from corpses (CorpseSicknessDefense) protects from the piece too.
 -- 0.3.2: a server whose time runs fast (all players asleep, an admin speeding it up) skips calls of EveryOneMinute
 -- (bench, 18/12/2026, game 42.23.0: 94.5 % of the minutes on a dedicated server at x40, about 97 % in single player
 -- at x40). Each dose now counts the in-game minutes since the last one (at most MAX_MINUTES_PER_CALL), and gives back
 -- the game's decrease over those minutes; before, a skipped call lost its dose and part of that decrease (measured:
 -- 0.0513 a minute instead of 0.0567 for one fresh piece).
+-- 0.4.1: 180 was used for every length of day. From a day of 3 h on, the game took off more in a minute than was given
+-- back and added: a fresh piece no longer made anybody sick; with a day of 15 minutes it did 6 times too fast.
 local IMPACT = { [1] = 0, [2] = 0.01, [3] = 0.07, [4] = 0.11, [5] = 1.0 }   -- SandboxVars.DecayingCorpseHealthImpact
 local FRAME_RATE = 0.0015         -- ZomboidGlobals.FoodSicknessDecrease (shared/defines.lua)
-local MULTIPLIER_PER_MINUTE = 180
-local GAME_DECAY = FRAME_RATE * MULTIPLIER_PER_MINUTE
-Server.GAME_DECAY = GAME_DECAY
+
+-- The time multipliers of one in-game minute, added up: 48 a second, for a minute of (length of the day / 1440).
+local function multiplierPerMinute()
+    return 2 * getGameTime():getMinutesPerDay()
+end
+
+-- What the game takes off the sickness in one in-game minute.
+function Server.gameDecay()
+    return FRAME_RATE * multiplierPerMinute()
+end
 
 -- A player's key in this file's tables. On a server the name, kept when the player object changes. In single player both
 -- players of a split screen can have the same name.
@@ -133,7 +142,7 @@ Server.MAX_MINUTES_PER_CALL = 10
 function Server.sicknessPerMinute(freshWorn)
     local corpses = Deadhide.option("FreshSickness") * freshWorn
     local impact = IMPACT[SandboxVars and SandboxVars.DecayingCorpseHealthImpact or 3] or IMPACT[3]
-    return FRAME_RATE * impact * math.min(corpses, 20) * MULTIPLIER_PER_MINUTE
+    return FRAME_RATE * impact * math.min(corpses, 20) * multiplierPerMinute()
 end
 
 -- In-game minutes since a player's last dose, to the thousandth (1 for the first dose), from 0 to
@@ -163,7 +172,7 @@ function Server.sicken(player, freshWorn, now)
     local last = sickness[key]
     if last and current < last then
         -- the game's own decrease since the last dose, never more than it takes off in those minutes
-        dose = dose + math.min(last - current, GAME_DECAY * (minutes + 0.5))
+        dose = dose + math.min(last - current, Server.gameDecay() * (minutes + 0.5))
     end
     stats:add(CharacterStat.FOOD_SICKNESS, dose)
     sickness[key] = stats:get(CharacterStat.FOOD_SICKNESS)
@@ -350,7 +359,7 @@ local function onClientCommand(module, command, player, args)
     elseif command == "choice" then
         Server.choice(player, args)
     elseif command == "slip" then
-        local now = getTimestampMs()
+        local now = Deadhide.ms()
         local due = math.max(lastSlip[player] or now, now)
         if due - now > SLIP_BURST_MS then
             return
