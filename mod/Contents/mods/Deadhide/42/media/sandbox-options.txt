@@ -18,7 +18,7 @@ option Deadhide.NearTiles10
 }
 option Deadhide.Hesitation0
 {
-    type = double, min = 0.0, max = 120.0, default = 0.5,
+    type = double, min = 0.0, max = 120.0, default = 2.0,
     page = Deadhide, translation = Deadhide_Hesitation0,
 }
 option Deadhide.Hesitation10
@@ -36,10 +36,30 @@ option Deadhide.ForgetPerSecond
     type = double, min = 0.0, max = 10.0, default = 0.5,
     page = Deadhide, translation = Deadhide_ForgetPerSecond,
 }
+option Deadhide.WalkFactor
+{
+    type = double, min = 0.0, max = 10.0, default = 1.5,
+    page = Deadhide, translation = Deadhide_WalkFactor,
+}
 option Deadhide.SneakFactor
 {
     type = double, min = 0.0, max = 1.0, default = 0.6,
     page = Deadhide, translation = Deadhide_SneakFactor,
+}
+option Deadhide.StillFactor
+{
+    type = double, min = 0.0, max = 1.0, default = 0.5,
+    page = Deadhide, translation = Deadhide_StillFactor,
+}
+option Deadhide.ShuffleFactor
+{
+    type = double, min = 0.0, max = 1.0, default = 0.1,
+    page = Deadhide, translation = Deadhide_ShuffleFactor,
+}
+option Deadhide.ShuffleLevel
+{
+    type = integer, min = 0, max = 11, default = 3,
+    page = Deadhide, translation = Deadhide_ShuffleLevel,
 }
 option Deadhide.WitnessSeconds
 {
@@ -73,8 +93,13 @@ option Deadhide.SlipXP
 }
 option Deadhide.SlipXPPerHour
 {
-    type = double, min = 0.0, max = 1000.0, default = 60.0,
+    type = double, min = 0.0, max = 1000.0, default = 40.0,
     page = Deadhide, translation = Deadhide_SlipXPPerHour,
+}
+option Deadhide.ReaderBonus
+{
+    type = double, min = 1.0, max = 10.0, default = 2.0,
+    page = Deadhide, translation = Deadhide_ReaderBonus,
 }
 option Deadhide.LedgerLoot
 {

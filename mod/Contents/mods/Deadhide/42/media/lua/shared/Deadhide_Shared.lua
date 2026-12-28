@@ -9,7 +9,7 @@
 local Deadhide = {}
 
 Deadhide.MOD_ID = "Deadhide"
-Deadhide.VERSION = "0.3.2"
+Deadhide.VERSION = "0.4.0"
 Deadhide.PERK_ID = "Deadhide_Mimicry"   -- media/perks.txt
 
 -- The worn pieces and their share of the camouflage: mask and poncho together give all of it, one piece half. A
@@ -33,26 +33,73 @@ local DEFAULTS = {
     Enabled = true,
     NearTiles0 = 3.0,         -- seen at once closer than this many tiles, at level 0...
     NearTiles10 = 1.2,        -- ... and at level 10
-    Hesitation0 = 0.5,        -- seconds a zombie must look at you before it charges, at level 0...
+    Hesitation0 = 2.0,        -- seconds a zombie must look at you before it charges, at level 0...
     Hesitation10 = 12.0,      -- ... and at level 10 when the player is not invisible
     InvisibleAt10 = true,     -- at level 10, a whole set makes the player invisible (Deadhide.settings)
     ForgetPerSecond = 0.5,    -- seconds of that look a zombie forgets for each second it does not see you
-    SneakFactor = 0.6,        -- crouched, a zombie's look counts this much
+    WalkFactor = 1.5,         -- how much a zombie's look counts when you walk like the living...
+    SneakFactor = 0.6,        -- ... when you walk crouched...
+    StillFactor = 0.5,        -- ... when you do not move...
+    ShuffleFactor = 0.1,      -- ... and when you walk like the dead, at level 10 (SHUFFLE_START at ShuffleLevel)
+    ShuffleLevel = 3,         -- Mimicry level that teaches the walk of the dead
     WitnessSeconds = 120,     -- a zombie that saw you give yourself away (run, strike, shoot) remembers you this long
     FreshBonus = 1.3,         -- a fresh piece counts this many times its share
     FreshDays = 2.5,          -- days before a fresh piece falls apart
     FreshSickness = 3.0,      -- a worn fresh piece makes you as sick as this many corpses (0: not at all)
     RainWeakening = 0.5,      -- share a soaked piece loses
     SlipXP = 2.0,             -- Mimicry XP for each zombie that hesitates before you (at most SlipXPPerHour per hour)
-    SlipXPPerHour = 60.0,
+    SlipXPPerHour = 40.0,
+    ReaderBonus = 2.0,        -- the same, times this, for a character with no head start who has read the ledger
     LedgerLoot = 1.0,         -- multiplies the chance of finding the ledger in the world (0: never)
 }
 Deadhide.DEFAULTS = DEFAULTS
 
+-- A world keeps the options it was made with, and in single player the game has no screen to change them later (only the
+-- debug menu). So a single-player world made before 0.4.0 that still holds the old defaults follows the new ones: with an old
+-- hesitation and the new WalkFactor, walking would betray sooner than before the update. A value changed by hand is kept, and
+-- a server keeps what it holds: its admin panel can change it. (Hesitation10 is not here: 6 was its default before 0.3.0
+-- only, never published; a world that holds 6 has it on purpose.)
+local OLD_DEFAULTS = {
+    Hesitation0 = 0.5,        -- before 0.4.0
+    SlipXPPerHour = 60.0,     -- before 0.4.0
+}
+Deadhide.OPTIONS_REV = 4      -- global ModData "Deadhide".rev of a world made with these defaults
+local oldWorld = false
+
+-- isNewGame: the first time this save starts.
+function Deadhide.checkWorld(isNewGame)
+    oldWorld = false
+    if isClient() or isServer() then
+        return
+    end
+    local data = ModData.getOrCreate("Deadhide")
+    if isNewGame then
+        data.rev = Deadhide.OPTIONS_REV
+    end
+    oldWorld = data.rev == nil
+end
+Events.OnInitGlobalModData.Add(Deadhide.checkWorld)
+
+-- Global ModData is written at a normal stop only, the player every few seconds: after a crash in its first session, a new
+-- world would pass for an old one. The character carries the mark too.
+function Deadhide.checkCharacter(_, player)
+    if isClient() or isServer() or not player then
+        return
+    end
+    local md = player:getModData()
+    if oldWorld and md.DeadhideRev then
+        ModData.getOrCreate("Deadhide").rev = md.DeadhideRev
+        oldWorld = false
+    elseif not oldWorld then
+        md.DeadhideRev = Deadhide.OPTIONS_REV
+    end
+end
+Events.OnCreatePlayer.Add(Deadhide.checkCharacter)
+
 function Deadhide.option(name)
     local options = SandboxVars and SandboxVars.Deadhide
     local value = options and options[name]
-    if value == nil then
+    if value == nil or (oldWorld and value == OLD_DEFAULTS[name]) then
         return DEFAULTS[name]
     end
     return value
@@ -93,7 +140,8 @@ end
 -- ---------------------------------------------------------------- the camouflage of a player
 -- How wet a worn piece is, 0 to 1: its own wetness (the game soaks clothes in the rain), or the rain falling on the
 -- wearer right now when outside. In multiplayer a game may not know the wetness of another player's clothes; the rain
--- it knows, so the camouflage weakens the same way in every game while it rains.
+-- it knows, so the camouflage weakens the same way in every game while it rains. Not in a vehicle: its tile is outside,
+-- the player is not.
 function Deadhide.wetness(item, player)
     local wet = 0
     if item and instanceof(item, "Clothing") then
@@ -103,7 +151,7 @@ function Deadhide.wetness(item, player)
         end
     end
     local square = player and player:getCurrentSquare()
-    if square and square:isOutside() then
+    if square and square:isOutside() and not player:getVehicle() then
         local climate = getClimateManager and getClimateManager()
         local rain = climate and climate:getRainIntensity() or 0
         if rain > wet then
@@ -153,11 +201,11 @@ end
 
 -- ---------------------------------------------------------------- level 10: invisible
 -- At level 10 a whole set (a mask and a poncho, each in fair condition) dry enough makes the player invisible to the
--- zombies: a zombie that sees the player hesitates for good, even next to him. Running still gives the player away,
--- and the zombie the player hits still turns on him (Deadhide_Camo.lua).
+-- zombies as long as he acts dead: standing still, crouched or walking like the dead (Deadhide.view). Walking like the
+-- living, he is a camouflaged player like another; running gives him away, and the zombie he hits turns on him
+-- (Deadhide_Camo.lua).
 Deadhide.INVISIBLE_POWER = 0.75       -- the set's power it needs, rain counted (pieces at most half wet by default)
 Deadhide.INVISIBLE_CONDITION = 0.3    -- the condition each piece needs, as a share of its maximum
-Deadhide.NEVER = 1e9                  -- the hesitation of an invisible player, in seconds
 
 local function conditionShare(item)
     local ok, c, m = pcall(function() return item:getCondition(), item:getConditionMax() end)
@@ -185,14 +233,13 @@ function Deadhide.wholeSet(player)
 end
 
 -- What a camouflaged player gets, or nil if the player is not camouflaged (or the mod is off):
---   near2       squared distance under which a zombie sees the player at once (no hesitation)
---   hesitation  seconds a zombie must look at the player before it charges (NEVER when invisible)
---   lookCap     the most look a zombie keeps: one and a half times the hesitation; 0 when invisible (a zombie that
---               cannot see the player gathers nothing, so losing the set starts its look from zero)
---   invisible   true at level 10 with a whole, dry enough set (see above)
+--   near        distance under which a zombie sees the player at once (no hesitation), walking like the living
+--   hesitation  seconds a zombie must look at the player before it charges
+--   lookCap     the most look a zombie keeps: one and a half times the hesitation
+--   canVanish   true at level 10 with a whole, dry enough set: invisible as long as the player acts dead
 -- The level moves both from their level-0 value to their level-10 value; one piece instead of two halves the
 -- hesitation and puts the "seen at once" distance halfway back to its level-0 value. Fresh pieces (power above 1)
--- lengthen the hesitation and shorten that distance further (never under half a tile).
+-- lengthen the hesitation and shorten that distance further. How the player moves then changes both: Deadhide.view.
 function Deadhide.settings(player)
     if Deadhide.option("Enabled") == false then
         return nil
@@ -206,18 +253,57 @@ function Deadhide.settings(player)
     local near0, near10 = Deadhide.option("NearTiles0"), Deadhide.option("NearTiles10")
     local hes0, hes10 = Deadhide.option("Hesitation0"), Deadhide.option("Hesitation10")
     local near = near0 + (near10 - near0) * k
-    near = math.max(0.5, near + (near0 - near) * (1 - power))
+    near = math.max(Deadhide.NEAR_MIN, near + (near0 - near) * (1 - power))
     local hesitation = (hes0 + (hes10 - hes0) * k) * power
-    local s = { power = power, level = level, near = near, near2 = near * near, hesitation = hesitation,
-        lookCap = hesitation * 1.5, invisible = false }
-    if level >= 10 and Deadhide.option("InvisibleAt10") ~= false and power >= Deadhide.INVISIBLE_POWER
-            and Deadhide.wholeSet(player) then
-        s.invisible = true
-        s.hesitation = Deadhide.NEVER
-        s.lookCap = 0
-        s.near, s.near2 = 0, -1   -- never "seen at once", even next to the player
+    return { power = power, level = level, near = near, hesitation = hesitation, lookCap = hesitation * 1.5,
+        canVanish = level >= 10 and Deadhide.option("InvisibleAt10") ~= false
+            and power >= Deadhide.INVISIBLE_POWER and Deadhide.wholeSet(player) }
+end
+
+-- ---------------------------------------------------------------- how the player moves
+-- The dead stand still or shuffle. A player who does the same is looked at with less attention; one who walks like
+-- the living, with more (0.4.0: until then walking upright changed nothing). Postures:
+--   "run"      running or sprinting: gives the player away (Deadhide_Camo.lua)
+--   "walk"     walking like the living, or driving with the engine on
+--   "crouch"   walking crouched
+--   "still"    not moving, crouched or not, whatever the hands do
+--   "shuffle"  walking like the dead (Deadhide_Gait.lua), learned at ShuffleLevel, better at each level
+Deadhide.SLIP_SHARE = { walk = 0.5, crouch = 1, still = 1, shuffle = 1.5 }   -- of SlipXP, for each zombie fooled
+Deadhide.NEAR_MIN = 0.5          -- a zombie closer than this many tiles sees the player at once, unless invisible
+Deadhide.SHUFFLE_START = 0.8     -- how much a look counts for a beginner's shuffle, at ShuffleLevel
+
+-- True if the player's level is enough to walk like the dead (ShuffleLevel above 10: nobody ever does).
+function Deadhide.knowsShuffle(level)
+    return level >= Deadhide.option("ShuffleLevel")
+end
+
+function Deadhide.shuffleFactor(level)
+    local first, best = Deadhide.option("ShuffleLevel"), Deadhide.option("ShuffleFactor")
+    if first >= 10 or level >= 10 then
+        return best
     end
-    return s
+    local start = math.max(Deadhide.SHUFFLE_START, best)
+    return start + (best - start) * math.max(0, level - first) / (10 - first)
+end
+
+-- How much a second of a zombie's look counts for a posture.
+function Deadhide.postureFactor(posture, level)
+    if posture == "shuffle" then
+        return Deadhide.shuffleFactor(level)
+    elseif posture == "still" then
+        return Deadhide.option("StillFactor")
+    elseif posture == "crouch" then
+        return Deadhide.option("SneakFactor")
+    end
+    return Deadhide.option("WalkFactor")
+end
+
+-- What a zombie makes of a camouflaged player (s: Deadhide.settings) who moves this way: how much its look counts,
+-- the squared distance under which it sees the player at once, and whether the player is invisible to it.
+function Deadhide.view(s, posture)
+    local factor = Deadhide.postureFactor(posture, s.level)
+    local near = math.max(Deadhide.NEAR_MIN, s.near * math.min(1, factor))
+    return factor, near * near, s.canVanish and posture ~= "walk" and posture ~= "run"
 end
 
 -- ---------------------------------------------------------------- corpses and fresh pieces

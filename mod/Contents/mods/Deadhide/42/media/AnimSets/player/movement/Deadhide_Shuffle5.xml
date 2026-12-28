@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>Deadhide_Shuffle5</m_Name>
+	<m_ConditionPriority>5</m_ConditionPriority>
+	<m_AnimName>Zombie_Walk5</m_AnimName>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_SpeedScale>DeadhideGaitSpeed</m_SpeedScale>
+	<m_Conditions x_name="f9ea674c-0c6e-434e-8ab6-77b5fe41a977">
+		<m_Name>DeadhideGait</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>5</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="b21105cd-a0d3-4393-a8a0-277be9f49c48">
+		<m_Name>sneaking</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="f5aa6970-91fb-474e-a725-9f4882b357bb">
+		<m_Name>inTrees</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="3e1b7690-e0db-4d39-b33f-70b6eafc1e83">
+		<m_Name>isTurningAround</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Events x_name="e0102b2b-f9e3-4603-8430-7d3926b530ef">
+		<m_EventName>Footstep</m_EventName>
+		<m_TimePc>0.15</m_TimePc>
+		<m_ParameterValue>sneak_walk</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="6729af16-a1dd-40b4-90a7-0dde50d266b3">
+		<m_EventName>Footstep</m_EventName>
+		<m_TimePc>0.6</m_TimePc>
+		<m_ParameterValue>sneak_walk</m_ParameterValue>
+	</m_Events>
+</animNode>

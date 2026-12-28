@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>Deadhide_ShuffleIdle</m_Name>
+	<m_ConditionPriority>5</m_ConditionPriority>
+	<m_AnimName>Zombie_Idle</m_AnimName>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_SpeedScale>0.80</m_SpeedScale>
+	<m_Conditions x_name="9eea2ce1-d29b-4778-ab84-69da47f84bfb">
+		<m_Name>DeadhideShuffle</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="7bb64ed9-18c0-4e04-a79f-73ccea3c57c9">
+		<m_Name>sneaking</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="d34d0c9c-b5a6-4b6d-b0d3-36cdd90d83b9">
+		<m_Name>isTurning90</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="7801cf52-76a9-47e2-8d2c-29b91d093b72">
+		<m_Name>isTurningAround</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+</animNode>

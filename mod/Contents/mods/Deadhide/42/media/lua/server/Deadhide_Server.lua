@@ -4,7 +4,8 @@
 --     condition as it ages (FreshDays), then falls apart; the server dates a piece the first time it sees it;
 --   * a worn fresh piece gives corpse sickness, like corpses nearby (FreshSickness), for each in-game minute worn;
 --   * Mimicry XP for the zombies that hesitate before a player, asked for by that player's game (Deadhide_Camo.lua)
---     and capped per in-game hour here, where the client cannot raise it.
+--     and capped per in-game hour here, where the client cannot raise it;
+--   * who walks like the dead (Deadhide_Gait.lua), kept here and passed on to the other players' games.
 if isClient() then
     return
 end
@@ -29,7 +30,7 @@ end
 -- of mods (there getDisplayName() gives "Deadhide.FreshHideMask", seen on the bench, 42.22.2).
 local function tell(player, key, fullType)
     if isServer() then
-        sendServerCommand(player, Deadhide.COMMAND, "tell", { key = key, item = fullType })
+        sendServerCommand(player, Deadhide.COMMAND, "tell", { key = key, item = fullType, id = player:getOnlineID() })
     else
         HaloTextHelper.addBadText(player, getText(key, getItemNameFromFullType(fullType)))
     end
@@ -50,6 +51,14 @@ local function fallApart(player, item)
         if isServer() then
             sendClothing(player, location, nil)
             syncVisuals(player)
+        end
+    end
+    -- 0.3.3: a piece held in the hands leaves them too; without this the server kept the vanished piece in the player's
+    -- hands (bench, 42.23.0: gone from the inventory and from the player's own game, still in hand on the server).
+    if player:isPrimaryHandItem(item) or player:isSecondaryHandItem(item) then
+        player:removeFromHands(item)
+        if isServer() then
+            sendEquip(player)
         end
     end
     local container = item:getContainer()
@@ -110,8 +119,14 @@ local MULTIPLIER_PER_MINUTE = 180
 local GAME_DECAY = FRAME_RATE * MULTIPLIER_PER_MINUTE
 Server.GAME_DECAY = GAME_DECAY
 
-local sickness = {}   -- [username or player] = FOOD_SICKNESS right after the last dose
-local doseAt = {}     -- [username or player] = world age (hours) of the last dose
+-- A player's key in this file's tables. On a server the name, kept when the player object changes. In single player both
+-- players of a split screen can have the same name.
+local function keyOf(player)
+    return isServer() and player:getUsername() or player
+end
+
+local sickness = {}   -- [keyOf(player)] = FOOD_SICKNESS right after the last dose
+local doseAt = {}     -- [keyOf(player)] = world age (hours) of the last dose
 Server.MAX_MINUTES_PER_CALL = 10
 
 -- What fresh pieces add in one in-game minute, before a mask's defense.
@@ -134,7 +149,7 @@ local function elapsed(key, now)
 end
 
 function Server.sicken(player, freshWorn, now)
-    local key = player:getUsername() or player
+    local key = keyOf(player)
     local dose = Server.sicknessPerMinute(freshWorn)
     if dose <= 0 then
         sickness[key], doseAt[key] = nil, nil
@@ -166,7 +181,7 @@ local function wornFresh(player)
     return n
 end
 
-local lastSlip = {}          -- [IsoPlayer] = ms of the last accepted message (see onClientCommand)
+local lastSlip = {}          -- [IsoPlayer] = ms from which its next message is on time (see onClientCommand)
 
 -- Forgets the players not seen in this pass (gone, dead): a player who comes back starts again from a first dose, and
 -- no player object stays held by this file's tables.
@@ -180,14 +195,16 @@ local function forgetOthers(seen, seenPlayers)
     for player in pairs(lastSlip) do
         if not seenPlayers[player] then lastSlip[player] = nil end
     end
+    Server.forgetGaits(seenPlayers)
 end
 
 function Server.everyMinute()
     local now = getGameTime():getWorldAgeHours()
     local seen, seenPlayers = {}, {}
-    local on = Deadhide.option("FreshSickness") > 0
+    -- 0.4.0: with the camouflage switched off the pieces are only clothes, as the option says: no sickness either
+    local on = Deadhide.option("FreshSickness") > 0 and Deadhide.option("Enabled") ~= false
     eachPlayer(function(player)
-        local key = player:getUsername() or player
+        local key = keyOf(player)
         seenPlayers[player] = true
         local n = on and wornFresh(player) or 0
         if n > 0 then
@@ -206,49 +223,141 @@ function Server.everyTenMinutes()
 end
 
 -- ---------------------------------------------------------------- Mimicry XP for hesitations
-local slips = {}   -- [username or player] = { hour = in-game hour, xp = given this hour }
+local slips = {}   -- [keyOf(player)] = { hour = in-game hour, xp = given this hour }
 
--- Gives `count` hesitations' worth of Mimicry XP to a player, within the hourly cap.
-function Server.slipped(player, count)
+-- A character with no head start in Mimicry gets a quarter of its XP (the game's rule for every skill), and no book
+-- of the game makes up for it: one who has read the ledger gets ReaderBonus times more (0.4.0).
+local LEDGER_RECIPE = "Deadhide_CutFreshHideMask"
+function Server.readerBonus(player, perk)
+    if player:getXp():getPerkBoost(perk) == 0 and player:isRecipeActuallyKnown(LEDGER_RECIPE) then
+        return math.max(1, Deadhide.option("ReaderBonus"))
+    end
+    return 1
+end
+
+-- Gives a player the Mimicry XP of the zombies that hesitated (counts: how many, by the player's posture), within the
+-- hourly cap. A zombie fooled by one who acts dead teaches more than one that let a walker pass (SLIP_SHARE).
+function Server.slipped(player, counts)
     local perk = Deadhide.perk()
     local each = Deadhide.option("SlipXP")
-    if not perk or each <= 0 or count <= 0 then
+    local shares = 0
+    for posture, share in pairs(Deadhide.SLIP_SHARE) do
+        if posture ~= "shuffle" or Deadhide.knowsShuffle(Deadhide.level(player)) then
+            shares = shares + math.max(0, counts[posture] or 0) * share
+        end
+    end
+    if not perk or each <= 0 or shares <= 0 then
         return 0
     end
-    local key = player:getUsername() or player
+    local key = keyOf(player)
     local hour = math.floor(getGameTime():getWorldAgeHours())
     local st = slips[key]
     if not st or st.hour ~= hour then
         st = { hour = hour, xp = 0 }
         slips[key] = st
     end
-    local xp = math.min(count * each, Deadhide.option("SlipXPPerHour") - st.xp)
+    local xp = math.min(shares * each, Deadhide.option("SlipXPPerHour") - st.xp)
     if xp <= 0 then
         return 0
     end
     st.xp = st.xp + xp
+    xp = xp * Server.readerBonus(player, perk)
     addXp(player, perk, xp)
     return xp
 end
 
 local MAX_PER_MESSAGE = 10   -- a game sends its count every few seconds: more than this is not a real count
-local SLIP_MIN_MS = 2000     -- a game reports every 3 s (SLIP_FLUSH_MS): a message closer than this is not a real
-                             -- count, and a modified client sending in a loop waits like everyone else
+local SLIP_MIN_MS = 2000     -- a game reports every 3 s (SLIP_FLUSH_MS): on average, one message in this long counts
+local SLIP_BURST_MS = 8000   -- 0.4.0: a server that stood still for a few seconds (a save, the map loading) reads the
+                             -- reports of that time all at once: up to four in advance count. Until 0.3.3 only the
+                             -- first did. A modified client sending in a loop still waits like everyone else.
 -- lastSlip (above Server.everyMinute) is emptied of the players who left each minute (0.3.2: until then a player's
 -- entry, and the player object with it, stayed for as long as the server ran, one per connection).
 
+-- The counts of a "slip" message, by posture: whole numbers, MAX_PER_MESSAGE in all.
+local function readCounts(args)
+    local counts, left = {}, MAX_PER_MESSAGE
+    for _, posture in ipairs({ "walk", "crouch", "still", "shuffle" }) do
+        local n = math.floor(tonumber(args[posture]) or 0)
+        n = math.max(0, math.min(left, n))
+        counts[posture] = n
+        left = left - n
+    end
+    return counts
+end
+
+-- ---------------------------------------------------------------- the walk of the dead (multiplayer)
+local gaits = {}     -- [username] = { id = online id, on, style, speed }
+local STYLES = { ["1"] = true, ["2"] = true, ["3"] = true, ["4"] = true, ["5"] = true }
+
+-- Keeps how a player walks and tells the other games.
+function Server.gait(player, args)
+    local speed = tonumber(args.speed) or 1
+    local g = { id = player:getOnlineID(), on = args.on == true, style = STYLES[args.style] and args.style or "1",
+        speed = math.max(0.2, math.min(1.5, speed)) }
+    if not isServer() then
+        return   -- single player: nobody else to tell
+    end
+    gaits[player:getUsername()] = g
+    sendServerCommand(Deadhide.COMMAND, "gait", g)
+end
+
+-- What a player chose, written in the server's copy of the player's data: the one that comes back at the next connection.
+function Server.choice(player, args)
+    local md = player:getModData()
+    md.DeadhideNoShuffle = args.off == true or nil
+    md.DeadhideShuffleTold = args.told == true or nil
+end
+
+-- Forgets the players who left (each minute, forgetOthers).
+function Server.forgetGaits(seenPlayers)
+    local names = {}
+    for player in pairs(seenPlayers) do
+        names[player:getUsername() or ""] = true
+    end
+    for name in pairs(gaits) do
+        if not names[name] then gaits[name] = nil end
+    end
+end
+
+-- A game that has just joined asks how the others walk. Its own player starts as one who walks like the living: its
+-- online id may have been that of a player who left while walking like the dead.
+function Server.gaitsFor(player)
+    if not isServer() then
+        return
+    end
+    gaits[player:getUsername()] = nil
+    for name, g in pairs(gaits) do
+        if g.id == player:getOnlineID() then gaits[name] = nil end   -- gone less than a minute ago: told to nobody else
+    end
+    sendServerCommand(Deadhide.COMMAND, "gait", { id = player:getOnlineID(), on = false, style = "1", speed = 1 })
+    local list = {}
+    for _, g in pairs(gaits) do
+        list[#list + 1] = g
+    end
+    sendServerCommand(player, Deadhide.COMMAND, "gaits", { list = list })
+end
+
 local function onClientCommand(module, command, player, args)
-    if module ~= Deadhide.COMMAND or command ~= "slip" or not player then
+    if module ~= Deadhide.COMMAND or not player then
         return
     end
-    local now = getTimestampMs()
-    if now - (lastSlip[player] or -SLIP_MIN_MS) < SLIP_MIN_MS then
-        return
+    args = type(args) == "table" and args or {}
+    if command == "gait" then
+        Server.gait(player, args)
+    elseif command == "gaits" then
+        Server.gaitsFor(player)
+    elseif command == "choice" then
+        Server.choice(player, args)
+    elseif command == "slip" then
+        local now = getTimestampMs()
+        local due = math.max(lastSlip[player] or now, now)
+        if due - now > SLIP_BURST_MS then
+            return
+        end
+        lastSlip[player] = due + SLIP_MIN_MS
+        Server.slipped(player, readCounts(args))
     end
-    lastSlip[player] = now
-    local n = type(args) == "table" and tonumber(args.n) or 0
-    n = math.max(0, math.min(MAX_PER_MESSAGE, math.floor(n or 0)))
-    Server.slipped(player, n)
 end
 
 Events.EveryOneMinute.Add(Server.everyMinute)

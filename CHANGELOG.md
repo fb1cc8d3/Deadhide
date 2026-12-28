@@ -1,5 +1,192 @@
 # Changelog
 
+## 0.4.0 (28 décembre 2026)
+
+**Faites le mort : la démarche de zombie, et un équilibre revu.** Porter la peau des morts ne suffit plus, il faut aussi
+bouger comme eux. Au sommet de la compétence, vous traversez une horde en marchant, sans être vu.
+
+- **La démarche de zombie.** Dès le niveau 3 de Mimétisme, avec au moins une pièce, le personnage titube et se tient
+  comme un zombie, avec les vraies animations des zombies du jeu et des pas discrets. Elle devient plus rapide et plus
+  trompeuse à chaque niveau. La touche 9 (options des mods) ou le menu de la pièce portée rend la marche normale. En
+  multijoueur, les autres joueurs la voient.
+- **Votre façon de bouger compte.** Le regard d'un zombie avance plus vite si vous marchez normalement (×1,5), moins si
+  vous êtes accroupi (×0,6), immobile (×0,5) ou en démarche de zombie (×0,8 au niveau 3, ×0,2 au niveau 9). Conduire
+  moteur allumé ou monter à cheval (Horse Mod) compte comme une marche normale, le galop comme une course. La distance où un zombie vous voit tout de suite raccourcit de même.
+- **Invisible au niveau 10, si vous faites le mort** : en démarche de zombie, accroupi ou immobile. En marche normale,
+  les zombies vous regardent de nouveau et chargent après 8 s. Courir trahit toujours, et le zombie frappé se retourne
+  toujours contre vous, lui seul.
+- **Un zombie qui charge ne s'arrête plus** parce que vous vous arrêtez : il faut sortir de sa vue.
+- **Corrigé : un zombie qui se jetait déjà sur vous ne vous oubliait jamais.** Même invisible au niveau 10, il vous
+  suivait et vous frappait tant qu'il vous voyait. Il s'arrête maintenant comme les autres.
+- **Corrigé : une horde attirée par un bruit se figeait autour d'un joueur invisible.** Elle continue maintenant vers le
+  bruit et vous dépasse, comme elle dépasse un autre mort. Un zombie arrêté devant vous part aussi quand un bruit
+  l'appelle : un réveil posé plus loin vide la rue. Un zombie qui venait vers vous s'arrête toujours. Et si vous visez ou
+  traversez un arbre un instant, elle s'arrête pour regarder, puis repart vers le bruit dès que vous refaites le mort.
+- **Corrigé : immobile, mais la course enclenchée** (option du jeu *Basculer la course*, ou touche gardée enfoncée), vous
+  étiez trahi comme si vous couriez.
+- **Corrigé : un zombie qui chargeait s'arrêtait** quand votre camouflage s'améliorait sous ses yeux : à l'abri de la pluie, ou
+  une deuxième pièce enfilée.
+- **Corrigé : sur un ordinateur qui rame (moins de 8 images par seconde)**, les zombies ne vous démasquaient presque plus.
+  Pareil pour un zombie que le jeu met à jour moins souvent que les autres.
+- **Corrigé : un zombie touché de loin pendant qu'il hésitait** titubait, puis restait planté jusqu'à 9 s. Il charge dès
+  qu'il est remis.
+- **Corrigé : retirer sa dernière pièce pendant qu'un zombie hésitait** le laissait planté jusqu'à 9 s devant vous.
+- **Corrigé : à moins de 45 images par seconde, une partie d'une horde s'arrêtait encore** devant un joueur invisible au
+  lieu de continuer vers le bruit.
+- **Corrigé : en multijoueur, tromper plus de 10 zombies d'un coup** ne rapportait que l'XP de 10.
+- **Corrigé : en écran partagé en solo, deux personnages du même nom** partageaient la maladie des pièces fraîches et le
+  plafond d'XP par heure.
+- **Corrigé : avec *Mémoire des témoins* à 0, un zombie frappé au niveau 10** ne se retournait jamais.
+- **Corrigé : un témoin s'arrêtait net au bout de 2 minutes**, en pleine poursuite et vous bien en vue. Il faut sortir de sa
+  vue, comme pour tout zombie qui charge. De même avec *Mémoire des témoins* à 0.
+- **Corrigé : en solo, le temps accéléré laissait passer devant les zombies.** Ils marchaient plus vite, mais regardaient
+  toujours aussi longtemps.
+- **Corrigé : en écran partagé, deux joueurs camouflés qui se croisaient devant un zombie** n'étaient jamais démasqués, et
+  gagnaient de l'XP sans fin. Et un zombie arrêté devant l'un restait planté 8 s devant l'autre, même en pleine course.
+- **Corrigé : un cadavre emporté ou brûlé par un autre joueur au dernier moment du dépeçage** pouvait encore donner sa
+  peau.
+- **Corrigé : un zombie au pied du mur vous démasquait sur un toit**, comme si vous étiez tout près de lui. Il faut
+  maintenant être au même étage, ou dans l'escalier.
+- **Corrigé : en écran partagé sur un serveur, « votre pièce est tombée en morceaux » s'affichait toujours au-dessus du
+  premier joueur**, même quand la pièce était celle du deuxième.
+- **Corrigé : au volant sous la pluie, le camouflage s'affaiblissait** comme à pied, jusqu'à perdre l'invisibilité du
+  niveau 10. En voiture, la pluie ne compte plus ; des vêtements déjà mouillés comptent toujours.
+- **Corrigé : *Vitesse d'oubli* réglée bas ne servait plus après 30 s hors de vue.** Le zombie repartait de zéro.
+- **Corrigé : avec *Hésitation, niveau 10* à 0, un zombie qui avait chargé n'oubliait jamais** un joueur redevenu
+  invisible.
+- **Corrigé : écrire le registre pouvait consommer un calepin où vous aviez écrit.** La recette ne prend plus que des
+  calepins et des notes vides.
+- **Corrigé : *Afficher les recettes*, dans le menu du registre, ouvrait une liste vide**, et un clic sur ces recettes dans
+  l'écran Littérature ne faisait rien pour celles qui se font à la main. Les sept recettes y sont.
+- **Corrigé : *Camouflage* décoché, les pièces fraîches rendaient encore malade.** Ce ne sont plus que des vêtements,
+  comme le dit l'option.
+- **Corrigé : après un gel de quelques secondes du serveur, une partie de l'XP de Mimétisme était perdue.**
+- **Corrigé : *Registre dans le butin*, changé sur un serveur en marche**, ne comptait qu'au redémarrage suivant. L'option est
+  prise en compte en 10 minutes de jeu, pour les meubles pas encore ouverts.
+- **Corrigé : les infobulles des peaux et du cerveau** avaient des lignes trop longues, qui sortaient de l'écran. Elles sont
+  coupées, dans les 9 langues.
+- **Débuts moins durs** : au niveau 0, l'hésitation passe de 0,5 à 2 s.
+- **Progression** : tromper un zombie rapporte 1 XP en marche normale, 2 accroupi ou immobile, 3 en démarche de zombie
+  (2 partout avant). Plafond de 40 XP par heure de jeu au lieu de 60 : le Tanneur de cadavres montait trop vite. Un
+  personnage sans point de départ en Mimétisme qui a lu le registre gagne deux fois plus d'XP.
+- **Nouvelles options de serveur**, dans les 9 langues : *Marcher comme un vivant*, *Immobile*, *Démarche de zombie,
+  niveau 10*, *Démarche de zombie, niveau requis*, *XP de qui a lu le registre*.
+- **Mondes déjà créés** : en solo, le jeu n'a pas d'écran pour changer les options ensuite ; un monde resté aux anciennes
+  valeurs par défaut suit donc le nouvel équilibre, et une valeur changée à la main est gardée. Un serveur garde ses valeurs
+  enregistrées : mettez *Hésitation (secondes), niveau 0* à 2 et *XP de Mimétisme par heure, au plus* à 40. Faites de même dans
+  un préréglage de bac à sable enregistré avant. Les nouvelles options, elles, prennent partout leur valeur par défaut.
+
+**Technique** :
+
+- `Deadhide.checkWorld` (`shared/Deadhide_Shared.lua`, `OnInitGlobalModData`) : une partie solo neuve note `rev` dans son
+  ModData global ; sans cette note, les anciennes valeurs par défaut (0,5 s ; 60 XP) sont lues comme les nouvelles. Le personnage
+  porte la même note (`Deadhide.checkCharacter`) : après un plantage, le ModData global de la première séance est perdu.
+- `client/Deadhide_Gait.lua` (nouveau) et six nœuds `media/AnimSets/player` : le squelette humain du jeu charge aussi
+  les animations des zombies ; les nœuds passent avant la marche du jeu tant que `DeadhideShuffle` est vrai. L'animation
+  déplace le joueur : sa vitesse suit le niveau, la charge et les jambes blessées, sans dépasser sa marche normale.
+- Ces nœuds ont la priorité 5 : au-dessus de la marche du jeu (0), sous la voile de Knox Parachute (10). À égalité, un
+  parachutiste masqué pouvait apparaître debout, en zombie, sous sa voile. `mod_conflicts` de pz-modkit 0.5.141 le voit.
+- La touche par défaut est le 9, pas le K : le K ouvre la voile de Knox Parachute, et chaque ouverture aurait changé la
+  démarche. Le choix « marcher comme un vivant » est gardé par le serveur (commande `choice`) : écrit dans le seul jeu du
+  joueur, il était perdu à chaque connexion.
+- `noteErrand` et `resumeErrand` (`client/Deadhide_Camo.lua`) : la vue du jeu peut tourner vers le joueur un zombie qui
+  allait vers un bruit ; l'endroit où il allait, noté avant, lui est rendu (`pathToSound`). Un zombie arrêté qu'un bruit
+  appelle n'est plus retenu (`hasErrand`), et le coup qu'il lancerait en passant est annulé comme les autres.
+- Traîner un corps ou traverser les arbres compte comme une marche normale : le jeu y joue ses propres animations.
+- Le jeu n'envoie pas les variables d'animation : commandes `gait` et `gaits` (`Deadhide_Server.lua`). L'état annoncé
+  est gardé par numéro en ligne, pour qu'un nouveau personnage après une mort ne garde pas la démarche de l'ancien ; un
+  numéro redonné à un autre joueur dans la même minute ne la garde pas non plus.
+- `client/Deadhide_Camo.lua` (`isComing`) : l'état `LungeState` du jeu est arrêté comme la marche. Le jeu ne le quitte
+  que sans cible, et sa vue rend la cible une image sur deux. Un zombie arrêté garde un reste d'élan : le coup qu'il
+  lancerait en hésitant (`AttackState`) est arrêté aussi.
+- `purge` ne jette plus un regard qui n'est pas retombé à 0 (au plus tard après 30 minutes de jeu réel), et un regard à 0
+  libère toujours le zombie. `Deadhide.wetness` : la case d'une voiture est dehors, son conducteur non.
+- `Gait.posture` : `isPlayerMoving()` d'abord, comme le Lua du jeu ; `isRunning()` seul peut rester vrai à l'arrêt.
+- `zs.back` (`client/Deadhide_Camo.lua`) : l'endroit où allait un zombie arrêté par un regard, rendu au premier regard
+  invisible. `charge` n'arrête plus un zombie de passage en plein franchissement, ni au sol : il est tourné vers le joueur
+  une fois qu'il remarche.
+- `client/Deadhide_Camo.lua` : `charge` ne croit le zombie en route que s'il marche (`isComing`), et oublie `zs.back` ;
+  `lookAt` garde un regard par joueur du même jeu ; `zs.missed` compte les mises à jour sans le joueur, à la place du seul
+  temps écoulé ; le regard avance avec la vitesse du temps en solo (`getTrueMultiplier()`, lue dans `OnTick` : pendant la mise à jour d'un
+  zombie, le jeu la multiplie par sa cadence) ; les branches du témoin et de la course marquent `zs.charged`.
+- `lookAt` : ce que ce fichier a fait à la marche du zombie (`dropped`, `errand`, `back`) suit le zombie quand il change de
+  joueur ; sans camouflage, un zombie retenu passe par `charge`. `ERRAND_FRAMES` : les destinations sont notées pendant au
+  moins 16 images, la cadence du jeu pour un zombie lointain. `flushSlips` : 10 par message, le reste au suivant.
+  `keyOf` (`Deadhide_Server.lua`) : le nom sur un serveur, le personnage en solo.
+- `client/Deadhide_Menu.lua` : à la manette, `ISWorldObjectContextMenu.setTest()` quand un cadavre a une entrée à montrer.
+- `OnTest = DeadhideRecipe.isBlank` sur la recette du registre (`Literature.isEmptyPages`).
+- `scripts/Deadhide_Recipes.txt` : un livre donne le nom court d'une recette, et le jeu ne le cherche que dans `module Base`.
+  Les cinq recettes faites à la main y passent. Tannage et séchage restent dans `module Deadhide`, mot pour mot : le jeu garde
+  l'empreinte de la recette avec une peau en cours et annule le travail si elle change. `client/Deadhide_Menu.lua`
+  (`Menu.addStationRecipes`) les ajoute au menu du registre.
+- « Trop près » (`client/Deadhide_Camo.lua`) : `DistToSquared` du jeu ignore l'étage ; moins d'un étage d'écart est demandé.
+- Commande `slip` : un message toutes les 2 s en moyenne, quatre d'avance au plus, au lieu d'un refus pour deux messages
+  trop proches.
+- README : le détail technique et les essais sont dans `docs/technical.md` et `docs/technical.fr.md`. Le masque ne tombe pas
+  sous un coup à la tête, comme il le disait : il se déchire, quitte le visage et reste, cassé, dans l'inventaire.
+- `Deadhide.view(réglages, allure)` : ce que compte un regard, la distance « vu tout de suite », l'invisibilité.
+- Essayé sur le banc de pz-modkit (jeu 42.23.0), filmé : voir le README.
+- Hors jeu : `tests/sim_deadhide.lua` 274 cas ✅, `tests/sim_server.lua` 117 cas ✅. 
+- En jeu ✅ (28/12/2026, douze zombies) : serveur dédié, partie hébergée et solo : au niveau 10, aucune charge en démarche de
+  zombie, charge à 8 s environ en marche normale ; au niveau 3, charge à 5 s environ en démarche de zombie. Sur un serveur, courir
+  au niveau 10 : 11 ou 12 zombies sur 12 chargent aussitôt.
+- En jeu ✅, serveur dédié : horde appelée par un bruit, elle dépasse le joueur immobile ; zombie touché pendant qu'il hésite,
+  parti après 3,6 s ; dernière pièce retirée, 0,7 s ; course enclenchée sur place, aucune charge ; pluie sans effet en voiture ;
+  menu du registre. En solo : temps accéléré (12 s d'hésitation deviennent 3,2 s) ; à cheval avec Horse Mod.
+- En jeu ✅, monde commencé en 0.3.2 : la tenue portée et les peaux sont gardées.
+- ⏳ Essayés hors jeu seulement : le témoin après 2 minutes, l'écran partagé (il faut une manette), un faux mort frôlé, un zombie
+  assis et un zombie qui mange au niveau 10, une peau en train de sécher pendant la mise à jour.
+
+## 0.3.3 (27 décembre 2026)
+
+**Des zombies devenaient inoffensifs pour toujours en multijoueur ; la pause ne fait plus oublier les témoins ; un
+cadavre déjà dépecé le reste chez tous les joueurs.** Trouvé en relisant le mod par situations de jeu, puis vérifié sur
+le banc de pz-modkit (jeu 42.23.0). Rien ne change dans le monde ni pour une partie en cours.
+
+- **En multijoueur, des zombies devenaient inoffensifs pour toujours.** Une personne camouflée partait, mourait ou se
+  déconnectait pendant que des zombies hésitaient : environ un sur quatre n'attaquait plus jamais personne. Frapper un
+  zombie qui hésite devant quelqu'un d'autre pouvait faire pareil. Ils redeviennent dangereux tout de suite.
+- **En solo, mettre la partie en pause faisait oublier les témoins.** Un zombie qui vous a vu courir ou frapper s'en
+  souvient 2 minutes. Le mod comptait avec l'heure de l'ordinateur, qui continue pendant la pause : après 2 minutes de
+  pause, tous vous avaient oublié. Seul le temps joué compte maintenant.
+- **En multijoueur, un cadavre dépecé puis déplacé semblait intact.** Traîné ou sorti d'un coffre, il devient un nouvel
+  objet dans le jeu des joueurs, sans la marque que le serveur garde. Le menu proposait de le dépecer encore, et
+  l'action allait au bout (6 s) sans rien donner. Le serveur renvoie la marque dès qu'une telle action commence :
+  elle s'arrête aussitôt et le menu ne la propose plus.
+- **En multijoueur, une pièce fraîche tenue en main restait en main pour le serveur** après être tombée en morceaux :
+  disparue de l'inventaire et de l'écran du joueur, mais toujours tenue côté serveur.
+
+**Technique** :
+
+- `client/Deadhide_Camo.lua` (`dropPlayer`) : pour lâcher le joueur, le zombie restait `useless` jusqu'à son image
+  suivante, et l'ancienne valeur n'était gardée que par le jeu qui le bougeait. Or ce drapeau est dans les paquets du
+  zombie, envoyés avant `OnTick` : un zombie qui changeait de propriétaire à ce moment le gardait. Le mod appelle
+  maintenant lui-même la vue forcée du jeu (`zombie:spotted(joueur, true)`) et rend le drapeau aussitôt.
+- `client/Deadhide_Camo.lua` : horloge du fichier (`Camo.now()`), avancée à chaque `OnTick` du temps réel écoulé, une
+  seconde au plus par image. Une partie en pause ne lance pas `OnTick`. Elle remplace tous les `getTimestampMs()`.
+- `shared/TimedActions/Deadhide_SkinAction.lua` : `serverStart()` renvoie la marque (`transmitModData`) si le cadavre
+  est déjà dépecé ; une fois l'action commencée, `isValid()` s'arrête, dans le jeu d'un joueur, sur une marque reçue
+  dans la première moitié (`EARLY`). Celle de sa propre fin arrive au bout : la correction de la 0.3.2 reste.
+- `server/Deadhide_Server.lua` (`fallApart`) : une pièce tenue quitte les mains avant l'inventaire (`removeFromHands`,
+  puis `sendEquip` sur un serveur).
+
+**Essais** (filmés) :
+
+- Hors jeu : `tests/sim_deadhide.lua` 109 cas ✅ (pause, horloge reculée, image très longue, drapeau
+  jamais laissé) et
+  `tests/sim_server.lua` 77 cas ✅ (6 nouveaux : pièce tenue en main) ; 17 mutations sur 17 attrapées ; l'ancien code échoue aux cas de la pause.
+- Solo ✅ : 28 s de pause, l'horloge du mod n'a pas bougé et les témoins gardent leurs 9 s. Cadavre dépecé, traîné,
+  mis dans la benne d'un pick-up puis ressorti : toujours marqué.
+- Serveur dédié et partie hébergée ✅ : un dépeçage normal finit en 6 s et donne sa peau ; le même cadavre traîné puis
+  redépecé : l'action s'arrête en 0,05 s et la marque revient chez les deux joueurs. Avant : 6 s pour rien.
+- Zombies inoffensifs, 20 zombies devant un joueur camouflé qui s'en va. Avant, sur un serveur dédié : 5 ignorent pour
+  toujours l'autre joueur, même à côté d'eux. Maintenant, dédié et partie hébergée ✅ : ni le serveur ni l'autre jeu ne
+  voient plus jamais le drapeau, et les zombies attaquent. L'hésitation ne change pas (solo ✅ : 6,2 à 6,7 s mesurées
+  pour 6,25 s attendues).
+- Pièce fraîche tenue en main et trop vieille : mains vides sur le serveur et chez le joueur dans les trois modes ✅.
+  Avant, sur un serveur dédié : encore en main côté serveur.
+- Aucune erreur Lua du mod dans les trois modes.
+
 ## 0.3.2 (18 décembre 2026)
 
 **Deux défauts du multijoueur et d'un serveur accéléré**, trouvés pendant la campagne d'essais de la série Knox et de

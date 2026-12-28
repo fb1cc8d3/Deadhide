@@ -16,17 +16,34 @@ Deadhide_SkinAction = ISBaseTimedAction:derive("Deadhide_SkinAction")
 -- weapon equipped from the inventory during the skinning was never equipped). So once the action has started, the
 -- player's game only checks that the corpse is still there and the blade carried; the server's complete() checks the
 -- mark again (another player skinned it first: nothing is given).
+-- 0.3.3: a corpse dragged, or taken out of a container, is a new object in the players' games, without the mark the
+-- server kept: the menu offered to skin it again, and the action ran to its end for nothing (bench, 26/12/2026, game
+-- 42.23.0). The server now sends the mark again when such an action starts; the player's game, which gets it early in
+-- the action (its own mark only comes at the end), stops at once and no longer offers to skin that corpse.
+Deadhide_SkinAction.EARLY = 0.5       -- share of the action before which a mark is not this action's own
+
 function Deadhide_SkinAction:isValid()
     if not self.corpse or self.corpse:getStaticMovingObjectIndex() < 0 or not self.knife then
         return false
     end
-    if not (isClient() and self.begun) and not Deadhide.canSkin(self.corpse) then
+    if isClient() and self.begun then
+        if self:getJobDelta() < Deadhide_SkinAction.EARLY and Deadhide.isSkinned(self.corpse) then
+            return false   -- skinned before, or by another player who was faster
+        end
+    elseif not Deadhide.canSkin(self.corpse) then
         return false
     end
     if isClient() then
         return self.character:getInventory():containsID(self.knife:getID())
     end
     return self.character:getInventory():contains(self.knife)
+end
+
+-- On the server only (single player does not call it): see EARLY above.
+function Deadhide_SkinAction:serverStart()
+    if self.corpse and Deadhide.isSkinned(self.corpse) then
+        self.corpse:transmitModData()
+    end
 end
 
 function Deadhide_SkinAction:waitToStart()
@@ -83,8 +100,8 @@ function Deadhide_SkinAction.hideCount(level)
 end
 
 function Deadhide_SkinAction:complete()
-    if not Deadhide.canSkin(self.corpse) then
-        return false   -- another player skinned it first
+    if not self.corpse or self.corpse:getStaticMovingObjectIndex() < 0 or not Deadhide.canSkin(self.corpse) then
+        return false   -- another player skinned it first, or took it away at the last moment
     end
     local md = self.corpse:getModData()
     md[Deadhide.SKINNED] = true

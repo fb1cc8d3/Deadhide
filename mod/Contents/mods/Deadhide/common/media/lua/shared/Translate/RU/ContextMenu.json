@@ -1,3 +1,5 @@
 {
-    "ContextMenu_Deadhide_Skin": "Снять шкуру с трупа"
+    "ContextMenu_Deadhide_Skin": "Снять шкуру с трупа",
+    "ContextMenu_Deadhide_WalkDead": "Идти как мертвец",
+    "ContextMenu_Deadhide_WalkLiving": "Идти как обычно"
 }

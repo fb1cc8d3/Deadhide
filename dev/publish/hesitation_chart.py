@@ -2,46 +2,53 @@
 
     python3 -I -B dev/publish/hesitation_chart.py
 
-Hesitation at a level = (Hesitation0 + (Hesitation10 - Hesitation0) * level / 10) * power, with power 1 for the mask
-and the poncho and 0.5 for one piece (Deadhide.settings in Deadhide_Shared.lua). At level 10 a whole set in good
-shape makes the player invisible instead (option InvisibleAt10).
+Seconds of look before a zombie charges = (Hesitation0 + (Hesitation10 - Hesitation0) * level / 10) / factor, with the
+mask and the poncho; the factor depends on how the player moves (Deadhide.settings, Deadhide.postureFactor and
+Deadhide.shuffleFactor in Deadhide_Shared.lua). At level 10 a player who acts dead is invisible (option InvisibleAt10):
+those lines stop at level 9. Crouched is between standing still and walking normally: in the README's table only.
 """
 
 import os
 
-HES0, HES10 = 0.5, 12.0
-W, H = 720, 320
-X0, X1 = 64, 560        # plot left and right (levels 0 and 10)
-Y0, Y1 = 276, 84        # plot bottom (0 s) and top (TOP s)
-TOP, STEP = 12, 3
-BLUE, ORANGE, INK, MUTED, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e6e6e6"
+HES0, HES10 = 2.0, 12.0
+WALK, STILL = 1.5, 0.5
+SHUFFLE_LEVEL, SHUFFLE_START, SHUFFLE_BEST = 3, 0.8, 0.1
+W, H = 720, 340
+X0, X1 = 64, 540        # plot left and right (levels 0 and 10)
+Y0, Y1 = 292, 84        # plot bottom (0 s) and top (TOP s)
+TOP, STEP = 60, 10
+BLUE, ORANGE, AQUA, INK, MUTED, GRID = "#257de0", "#f47230", "#00b894", "#191919", "#666666", "#e6e6e6"
 
 TEXTS = {
     "en": {
-        "title": "How long a zombie hesitates",
-        "sub": "Seconds of look before it charges, by Mimicry level (crouched: ×1/0.6)",
+        "title": "How long a zombie looks before it charges",
+        "sub": "Seconds of look with the mask and the poncho, by Mimicry level",
         "axis": "Mimicry level",
-        "whole": "Mask and poncho",
-        "one": "One piece",
-        "inv1": "level 10:",
-        "inv2": "invisible",
+        "shuffle": "Walking like the dead",
+        "still": "Standing still",
+        "walk": "Walking normally",
+        "inv": "level 10: invisible",
         "dec": ".",
     },
     "fr": {
-        "title": "Combien de temps un zombie hésite",
-        "sub": "Secondes de regard avant la charge, selon le niveau de Mimétisme (accroupi : ×1/0,6)",
+        "title": "Combien de temps un zombie regarde avant de charger",
+        "sub": "Secondes de regard avec le masque et le poncho, selon le niveau de Mimétisme",
         "axis": "Niveau de Mimétisme",
-        "whole": "Masque et poncho",
-        "one": "Une seule pièce",
-        "inv1": "niveau 10 :",
-        "inv2": "invisible",
+        "shuffle": "Démarche de zombie",
+        "still": "Immobile",
+        "walk": "Marche normale",
+        "inv": "niveau 10 : invisible",
         "dec": ",",
     },
 }
 
 
-def hesitation(level, power):
-    return (HES0 + (HES10 - HES0) * level / 10) * power
+def hesitation(level):
+    return HES0 + (HES10 - HES0) * level / 10
+
+
+def shuffle_factor(level):
+    return SHUFFLE_START + (SHUFFLE_BEST - SHUFFLE_START) * (level - SHUFFLE_LEVEL) / (10 - SHUFFLE_LEVEL)
 
 
 def x(level):
@@ -53,35 +60,26 @@ def y(seconds):
 
 
 def num(v, dec):
-    s = f"{v:.2f}".rstrip("0").rstrip(".")
-    if len(s.split(".")[-1]) > 1 and "." in s and v < 10:
-        s = f"{v:.2f}".rstrip("0")
-    return s.replace(".", dec) + " s"
+    return f"{v:.1f}".rstrip("0").rstrip(".").replace(".", dec) + " s"
 
 
-def label(v, dec):
-    # the README's table rounds 3.125 to 3.1; the chart says the same
-    if abs(v - 3.125) < 1e-9:
-        v = 3.1
-    return num(v, dec)
-
-
-def series(lines, power, colour, name, t, legend_y, below):
-    pts = " ".join(f"{x(lv):.1f},{y(hesitation(lv, power)):.1f}" for lv in range(11))
-    lines.append(f'<polyline points="{pts}" fill="none" stroke="{colour}" stroke-width="2" stroke-linejoin="round"/>')
-    for lv in (0, 5, 10):
-        v = hesitation(lv, power)
+def series(out, points, colour, name, note, t, first):
+    """One line, a dot at both ends, the value at the end (and at the start if first), its name on the right."""
+    pts = " ".join(f"{x(lv):.1f},{y(v):.1f}" for lv, v in points)
+    out.append(f'<polyline points="{pts}" fill="none" stroke="{colour}" stroke-width="2" stroke-linejoin="round"/>')
+    for lv, v in (points[0], points[-1]):
         cx, cy = x(lv), y(v)
-        lines.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4" fill="{colour}" stroke="#ffffff" stroke-width="2"/>')
-        if lv == 0:
-            ty = cy + 18 if below else cy - 10
-            lines.append(f'<text x="{cx + 8:.1f}" y="{ty:.1f}" font-size="12" fill="{INK}" text-anchor="start">'
-                         f'{label(v, t["dec"])}</text>')
-        else:
-            lines.append(f'<text x="{cx:.1f}" y="{cy - 10:.1f}" font-size="12" fill="{INK}" text-anchor="middle">'
-                         f'{label(v, t["dec"])}</text>')
-    lines.append(f'<circle cx="582" cy="{legend_y:.1f}" r="4" fill="{colour}"/>')
-    lines.append(f'<text x="592" y="{legend_y + 4:.1f}" font-size="13" fill="{INK}">{name}</text>')
+        out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4" fill="{colour}" stroke="#ffffff" stroke-width="2"/>')
+        last = lv == points[-1][0]
+        if last or first:
+            tx, anchor = (cx - 8, "end") if last else (cx + 8, "start")
+            out.append(f'<text x="{tx:.1f}" y="{cy - 9:.1f}" font-size="12" fill="{INK}" text-anchor="{anchor}">'
+                       f'{num(v, t["dec"])}</text>')
+    ly = y(points[-1][1])
+    out.append(f'<circle cx="566" cy="{ly:.1f}" r="4" fill="{colour}"/>')
+    out.append(f'<text x="576" y="{ly + 4:.1f}" font-size="13" fill="{INK}">{name}</text>')
+    if note:
+        out.append(f'<text x="576" y="{ly + 21:.1f}" font-size="12" fill="{MUTED}">{note}</text>')
 
 
 def svg(t):
@@ -95,14 +93,13 @@ def svg(t):
         out.append(f'<line x1="{X0}" x2="{X1}" y1="{y(s):.1f}" y2="{y(s):.1f}" stroke="{GRID}" stroke-width="1"/>')
         out.append(f'<text x="56" y="{y(s) + 4:.1f}" font-size="12" fill="{MUTED}" text-anchor="end">{s} s</text>')
     for lv in range(11):
-        out.append(f'<text x="{x(lv):.1f}" y="294" font-size="12" fill="{MUTED}" text-anchor="middle">{lv}</text>')
-    out.append(f'<text x="{(X0 + X1) / 2:.1f}" y="314" font-size="12" fill="{MUTED}" text-anchor="middle">'
+        out.append(f'<text x="{x(lv):.1f}" y="310" font-size="12" fill="{MUTED}" text-anchor="middle">{lv}</text>')
+    out.append(f'<text x="{(X0 + X1) / 2:.1f}" y="330" font-size="12" fill="{MUTED}" text-anchor="middle">'
                f'{t["axis"]}</text>')
-    series(out, 1.0, BLUE, t["whole"], t, y(HES10), below=False)
-    # at level 10 the whole set makes the player invisible: said under the legend of that line
-    out.append(f'<text x="592" y="{y(HES10) + 22:.1f}" font-size="12" fill="{MUTED}">{t["inv1"]}</text>')
-    out.append(f'<text x="592" y="{y(HES10) + 38:.1f}" font-size="12" fill="{MUTED}">{t["inv2"]}</text>')
-    series(out, 0.5, ORANGE, t["one"], t, y(HES10 * 0.5), below=True)
+    series(out, [(lv, hesitation(lv) / WALK) for lv in range(11)], ORANGE, t["walk"], None, t, first=False)
+    series(out, [(lv, hesitation(lv) / STILL) for lv in range(10)], AQUA, t["still"], t["inv"], t, first=True)
+    series(out, [(lv, hesitation(lv) / shuffle_factor(lv)) for lv in range(SHUFFLE_LEVEL, 10)], BLUE, t["shuffle"],
+           t["inv"], t, first=False)
     out += ["</g>", "</svg>", ""]
     return "\n".join(out)
 

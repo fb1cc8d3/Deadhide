@@ -1,3 +1,5 @@
 {
-    "ContextMenu_Deadhide_Skin": "Desollar el cadáver"
+    "ContextMenu_Deadhide_Skin": "Desollar el cadáver",
+    "ContextMenu_Deadhide_WalkDead": "Andar como los muertos",
+    "ContextMenu_Deadhide_WalkLiving": "Andar como los vivos"
 }

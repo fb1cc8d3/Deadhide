@@ -1,3 +1,5 @@
 {
-    "ContextMenu_Deadhide_Skin": "剥下尸体的皮"
+    "ContextMenu_Deadhide_Skin": "剥下尸体的皮",
+    "ContextMenu_Deadhide_WalkDead": "像死者一样走路",
+    "ContextMenu_Deadhide_WalkLiving": "像活人一样走路"
 }

@@ -1,49 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320" role="img" aria-label="Combien de temps un zombie hésite">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340" role="img" aria-label="Combien de temps un zombie regarde avant de charger">
 <rect width="100%" height="100%" rx="8" fill="#ffffff"/>
 <g font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
-<text x="24" y="34" font-size="18" font-weight="600" fill="#191919">Combien de temps un zombie hésite</text>
-<text x="24" y="56" font-size="13" fill="#666666">Secondes de regard avant la charge, selon le niveau de Mimétisme (accroupi : ×1/0,6)</text>
-<line x1="64" x2="560" y1="276.0" y2="276.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="56" y="280.0" font-size="12" fill="#666666" text-anchor="end">0 s</text>
-<line x1="64" x2="560" y1="228.0" y2="228.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="56" y="232.0" font-size="12" fill="#666666" text-anchor="end">3 s</text>
-<line x1="64" x2="560" y1="180.0" y2="180.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="56" y="184.0" font-size="12" fill="#666666" text-anchor="end">6 s</text>
-<line x1="64" x2="560" y1="132.0" y2="132.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="56" y="136.0" font-size="12" fill="#666666" text-anchor="end">9 s</text>
-<line x1="64" x2="560" y1="84.0" y2="84.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="56" y="88.0" font-size="12" fill="#666666" text-anchor="end">12 s</text>
-<text x="64.0" y="294" font-size="12" fill="#666666" text-anchor="middle">0</text>
-<text x="113.6" y="294" font-size="12" fill="#666666" text-anchor="middle">1</text>
-<text x="163.2" y="294" font-size="12" fill="#666666" text-anchor="middle">2</text>
-<text x="212.8" y="294" font-size="12" fill="#666666" text-anchor="middle">3</text>
-<text x="262.4" y="294" font-size="12" fill="#666666" text-anchor="middle">4</text>
-<text x="312.0" y="294" font-size="12" fill="#666666" text-anchor="middle">5</text>
-<text x="361.6" y="294" font-size="12" fill="#666666" text-anchor="middle">6</text>
-<text x="411.2" y="294" font-size="12" fill="#666666" text-anchor="middle">7</text>
-<text x="460.8" y="294" font-size="12" fill="#666666" text-anchor="middle">8</text>
-<text x="510.4" y="294" font-size="12" fill="#666666" text-anchor="middle">9</text>
-<text x="560.0" y="294" font-size="12" fill="#666666" text-anchor="middle">10</text>
-<text x="312.0" y="314" font-size="12" fill="#666666" text-anchor="middle">Niveau de Mimétisme</text>
-<polyline points="64.0,268.0 113.6,249.6 163.2,231.2 212.8,212.8 262.4,194.4 312.0,176.0 361.6,157.6 411.2,139.2 460.8,120.8 510.4,102.4 560.0,84.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="64.0" cy="268.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="72.0" y="258.0" font-size="12" fill="#191919" text-anchor="start">0,5 s</text>
-<circle cx="312.0" cy="176.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="312.0" y="166.0" font-size="12" fill="#191919" text-anchor="middle">6,25 s</text>
-<circle cx="560.0" cy="84.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="560.0" y="74.0" font-size="12" fill="#191919" text-anchor="middle">12 s</text>
-<circle cx="582" cy="84.0" r="4" fill="#257de0"/>
-<text x="592" y="88.0" font-size="13" fill="#191919">Masque et poncho</text>
-<text x="592" y="106.0" font-size="12" fill="#666666">niveau 10 :</text>
-<text x="592" y="122.0" font-size="12" fill="#666666">invisible</text>
-<polyline points="64.0,272.0 113.6,262.8 163.2,253.6 212.8,244.4 262.4,235.2 312.0,226.0 361.6,216.8 411.2,207.6 460.8,198.4 510.4,189.2 560.0,180.0" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="64.0" cy="272.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="72.0" y="290.0" font-size="12" fill="#191919" text-anchor="start">0,25 s</text>
-<circle cx="312.0" cy="226.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="312.0" y="216.0" font-size="12" fill="#191919" text-anchor="middle">3,1 s</text>
-<circle cx="560.0" cy="180.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="560.0" y="170.0" font-size="12" fill="#191919" text-anchor="middle">6 s</text>
-<circle cx="582" cy="180.0" r="4" fill="#f47230"/>
-<text x="592" y="184.0" font-size="13" fill="#191919">Une seule pièce</text>
+<text x="24" y="34" font-size="18" font-weight="600" fill="#191919">Combien de temps un zombie regarde avant de charger</text>
+<text x="24" y="56" font-size="13" fill="#666666">Secondes de regard avec le masque et le poncho, selon le niveau de Mimétisme</text>
+<line x1="64" x2="540" y1="292.0" y2="292.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="296.0" font-size="12" fill="#666666" text-anchor="end">0 s</text>
+<line x1="64" x2="540" y1="257.3" y2="257.3" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="261.3" font-size="12" fill="#666666" text-anchor="end">10 s</text>
+<line x1="64" x2="540" y1="222.7" y2="222.7" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="226.7" font-size="12" fill="#666666" text-anchor="end">20 s</text>
+<line x1="64" x2="540" y1="188.0" y2="188.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="192.0" font-size="12" fill="#666666" text-anchor="end">30 s</text>
+<line x1="64" x2="540" y1="153.3" y2="153.3" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="157.3" font-size="12" fill="#666666" text-anchor="end">40 s</text>
+<line x1="64" x2="540" y1="118.7" y2="118.7" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="122.7" font-size="12" fill="#666666" text-anchor="end">50 s</text>
+<line x1="64" x2="540" y1="84.0" y2="84.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="88.0" font-size="12" fill="#666666" text-anchor="end">60 s</text>
+<text x="64.0" y="310" font-size="12" fill="#666666" text-anchor="middle">0</text>
+<text x="111.6" y="310" font-size="12" fill="#666666" text-anchor="middle">1</text>
+<text x="159.2" y="310" font-size="12" fill="#666666" text-anchor="middle">2</text>
+<text x="206.8" y="310" font-size="12" fill="#666666" text-anchor="middle">3</text>
+<text x="254.4" y="310" font-size="12" fill="#666666" text-anchor="middle">4</text>
+<text x="302.0" y="310" font-size="12" fill="#666666" text-anchor="middle">5</text>
+<text x="349.6" y="310" font-size="12" fill="#666666" text-anchor="middle">6</text>
+<text x="397.2" y="310" font-size="12" fill="#666666" text-anchor="middle">7</text>
+<text x="444.8" y="310" font-size="12" fill="#666666" text-anchor="middle">8</text>
+<text x="492.4" y="310" font-size="12" fill="#666666" text-anchor="middle">9</text>
+<text x="540.0" y="310" font-size="12" fill="#666666" text-anchor="middle">10</text>
+<text x="302.0" y="330" font-size="12" fill="#666666" text-anchor="middle">Niveau de Mimétisme</text>
+<polyline points="64.0,287.4 111.6,285.1 159.2,282.8 206.8,280.4 254.4,278.1 302.0,275.8 349.6,273.5 397.2,271.2 444.8,268.9 492.4,266.6 540.0,264.3" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="287.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="540.0" cy="264.3" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="532.0" y="255.3" font-size="12" fill="#191919" text-anchor="end">8 s</text>
+<circle cx="566" cy="264.3" r="4" fill="#f47230"/>
+<text x="576" y="268.3" font-size="13" fill="#191919">Marche normale</text>
+<polyline points="64.0,278.1 111.6,271.2 159.2,264.3 206.8,257.3 254.4,250.4 302.0,243.5 349.6,236.5 397.2,229.6 444.8,222.7 492.4,215.7" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="278.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="72.0" y="269.1" font-size="12" fill="#191919" text-anchor="start">4 s</text>
+<circle cx="492.4" cy="215.7" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="484.4" y="206.7" font-size="12" fill="#191919" text-anchor="end">22 s</text>
+<circle cx="566" cy="215.7" r="4" fill="#00b894"/>
+<text x="576" y="219.7" font-size="13" fill="#191919">Immobile</text>
+<text x="576" y="236.7" font-size="12" fill="#666666">niveau 10 : invisible</text>
+<polyline points="206.8,270.3 254.4,262.3 302.0,251.6 349.6,236.5 397.2,214.0 444.8,176.4 492.4,101.3" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="206.8" cy="270.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="492.4" cy="101.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="484.4" y="92.3" font-size="12" fill="#191919" text-anchor="end">55 s</text>
+<circle cx="566" cy="101.3" r="4" fill="#257de0"/>
+<text x="576" y="105.3" font-size="13" fill="#191919">Démarche de zombie</text>
+<text x="576" y="122.3" font-size="12" fill="#666666">niveau 10 : invisible</text>
 </g>
 </svg>

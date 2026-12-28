@@ -6,14 +6,14 @@
     this tanning in the tannin barrel and Tags = DryLeatherMedium this drying on the medium drying rack. They are
     recipes of their own because the game's TanLeather and DryMediumLeather map each input item to an output with an
     itemMapper that a mod cannot extend.
-*/
-module Deadhide
-{
-    imports
-    {
-        Base
-    }
 
+    The recipes made by hand are in module Base, like the game's: a book gives a recipe's short name, and the game looks
+    for a short name in Base only. In module Deadhide, the ledger's "Show Recipes" menu was empty. The two station
+    recipes stay as they are, name and text: the game keeps their version with a hide that is tanning or drying, and
+    cancels it when the version has changed. client/Deadhide_Menu.lua adds them to the ledger's menu.
+*/
+module Base
+{
     /* ------------------------------------------------------------------ fresh pieces: quick, and they rot
        OnCreate dates the piece from the age of its hide (lua/shared/Deadhide_Recipes.lua). */
 
@@ -56,51 +56,6 @@ module Deadhide
         outputs
         {
             item 1 Deadhide.FreshHidePoncho,
-        }
-    }
-
-    /* ------------------------------------------------------------------ tanning: tannin barrel, then drying rack */
-
-    /* Brain tan: the game's Base.BrainTan (CreateBrainTan takes Deadhide.ZombieBrain, tag base:animalbrain). */
-    craftRecipe Deadhide_TanZombieHide
-    {
-        time = 100,
-        Tags = TanLeather,
-        timedAction = TanLeatherBarrel,
-        category = Farming,
-        overlayStyle = Leather,
-        xpAward = Deadhide_Mimicry:5,
-        NeedToBeLearn = true,
-        inputs
-        {
-            item 1 [Deadhide.ZombieHide],
-            item 1 tags[base:braintan],
-        }
-        outputs
-        {
-            item 1 Deadhide.ZombieHide_TanWet,
-            item 1 Base.Bowl,
-        }
-    }
-
-    /* As long as the game's medium leather (DryMediumLeather): the station counts the time itself. */
-    craftRecipe Deadhide_DryZombieHide
-    {
-        time = 604800,
-        Tags = DryLeatherMedium,
-        category = Farming,
-        NeedToBeLearn = true,
-        inputs
-        {
-            item 1 [Deadhide.ZombieHide_TanWet] overlayMapper,
-        }
-        outputs
-        {
-            item 1 Deadhide.ZombieHide_Tan,
-        }
-        overlayMapper
-        {
-            default = MediumLeather,
         }
     }
 
@@ -160,6 +115,7 @@ module Deadhide
         Tags = AnySurfaceCraft,
         category = Miscellaneous,
         NeedToBeLearn = true,
+        OnTest = DeadhideRecipe.isBlank,
         inputs
         {
             item 1 tags[base:write] mode:keep flags[MayDegradeLight],
@@ -168,6 +124,59 @@ module Deadhide
         outputs
         {
             item 1 Deadhide.TannersLedger,
+        }
+    }
+}
+
+module Deadhide
+{
+    imports
+    {
+        Base
+    }
+
+    /* ------------------------------------------------------------------ tanning: tannin barrel, then drying rack */
+
+    /* Brain tan: the game's Base.BrainTan (CreateBrainTan takes Deadhide.ZombieBrain, tag base:animalbrain). */
+    craftRecipe Deadhide_TanZombieHide
+    {
+        time = 100,
+        Tags = TanLeather,
+        timedAction = TanLeatherBarrel,
+        category = Farming,
+        overlayStyle = Leather,
+        xpAward = Deadhide_Mimicry:5,
+        NeedToBeLearn = true,
+        inputs
+        {
+            item 1 [Deadhide.ZombieHide],
+            item 1 tags[base:braintan],
+        }
+        outputs
+        {
+            item 1 Deadhide.ZombieHide_TanWet,
+            item 1 Base.Bowl,
+        }
+    }
+
+    /* As long as the game's medium leather (DryMediumLeather): the station counts the time itself. */
+    craftRecipe Deadhide_DryZombieHide
+    {
+        time = 604800,
+        Tags = DryLeatherMedium,
+        category = Farming,
+        NeedToBeLearn = true,
+        inputs
+        {
+            item 1 [Deadhide.ZombieHide_TanWet] overlayMapper,
+        }
+        outputs
+        {
+            item 1 Deadhide.ZombieHide_Tan,
+        }
+        overlayMapper
+        {
+            default = MediumLeather,
         }
     }
 }

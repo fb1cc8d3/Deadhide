@@ -54,4 +54,13 @@ function DeadhideRecipe.onCreateFresh(craftRecipeData, character)
     end
 end
 
+-- OnTest of the ledger's recipe (0.4.0): a notebook or a journal the player has written in is left alone. The game asks
+-- for each item, the pen too.
+function DeadhideRecipe.isBlank(item, character)
+    if item and instanceof(item, "Literature") and item:canBeWrite() then
+        return item:isEmptyPages()
+    end
+    return true
+end
+
 return DeadhideRecipe

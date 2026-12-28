@@ -1,4 +1,6 @@
 {
     "UI_prof_Deadhide_CorpseTanner": "Curtidor de cadáveres",
-    "UI_profdesc_Deadhide_CorpseTanner": "Sabe desollar a un zombi, curtir su piel con tanino cerebral y coser una máscara y un poncho para pasar entre los muertos."
+    "UI_profdesc_Deadhide_CorpseTanner": "Sabe desollar a un zombi, curtir su piel con tanino cerebral y coser una máscara y un poncho para pasar entre los muertos.",
+    "UI_Deadhide_ShuffleKey": "Andar como los muertos / los vivos",
+    "UI_Deadhide_ShuffleKey_tooltip": "Con una máscara o un poncho de piel, desde Mimetismo nivel 3 (opción del servidor): andar como un zombi, o de nuevo como tú. También en el menú de la pieza puesta."
 }

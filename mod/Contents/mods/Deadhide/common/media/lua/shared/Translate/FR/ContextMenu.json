@@ -1,3 +1,5 @@
 {
-    "ContextMenu_Deadhide_Skin": "Dépecer le cadavre"
+    "ContextMenu_Deadhide_Skin": "Dépecer le cadavre",
+    "ContextMenu_Deadhide_WalkDead": "Marcher comme un zombie",
+    "ContextMenu_Deadhide_WalkLiving": "Marcher normalement"
 }

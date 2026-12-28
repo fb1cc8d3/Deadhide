@@ -1,6 +1,9 @@
 {
     "IGUI_perks_Deadhide_Mimicry": "Mimicry",
-    "IGUI_perks_Deadhide_Mimicry_Description": "Passing for one of the dead while you wear their hide. The higher it is, the longer a zombie hesitates before it charges, and the closer you can come before it sees you at once. At level 10, with the mask and the poncho, zombies no longer see you at all unless you run.",
+    "IGUI_perks_Deadhide_Mimicry_Description": "Passing for one of the dead while you wear their hide. The higher it is, the longer a zombie hesitates before it charges, and the closer you can come before it sees you at once. Stand still or crouch: they look at you less. At level 3 you learn to walk like the dead, better at each level. At level 10, with the mask and the poncho, zombies no longer see you at all as long as you act dead.",
     "IGUI_Deadhide_Skinning": "Skinning",
-    "IGUI_Deadhide_FellApart": "%1 has rotted away."
+    "IGUI_Deadhide_FellApart": "%1 has rotted away.",
+    "IGUI_Deadhide_ShuffleLearned": "You can walk like the dead",
+    "IGUI_Deadhide_ShuffleOn": "Walking like the dead",
+    "IGUI_Deadhide_ShuffleOff": "Walking like the living"
 }

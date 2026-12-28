@@ -60,8 +60,17 @@ local function player(name, items, worn)
     function p.getInventory() return inv end
     function p.isDead() return p.dead end
     function p.getUsername() return p.name end
+    function p.getModData() p.md = p.md or {}; return p.md end
     function p.isEquippedClothing(_, it) return p.worn[it] == true end
     function p.removeWornItem(_, it) p.worn[it] = nil end
+    function p.isPrimaryHandItem(_, it) return p.primary == it end
+    function p.isSecondaryHandItem(_, it) return p.secondary == it end
+    function p.removeFromHands(_, it)
+        assert(it.container ~= nil, "removeFromHands after the item left the inventory")
+        if p.primary == it then p.primary = nil end
+        if p.secondary == it then p.secondary = nil end
+        return true
+    end
     function p.getWornItems()
         local list2 = {}
         for it in pairs(p.worn) do table.insert(list2, { getItem = function() return it end }) end
@@ -73,6 +82,11 @@ local function player(name, items, worn)
     function stats.add(_, stat, v) assert(stat == "FOOD_SICKNESS"); p.sick = math.min(100, p.sick + v); return true end
     function p.getStats() return stats end
     function p.getCorpseSicknessDefense() return p.defense end
+    p.level, p.boost, p.reader, p.id = 0, 2, false, 0   -- a tanner's head start unless a test says so
+    function p.getPerkLevel(_, perk) assert(perk == PERK); return p.level end
+    function p.getXp() return { getPerkBoost = function(_, perk) assert(perk == PERK); return p.boost end } end
+    function p.isRecipeActuallyKnown(_, name) return p.reader and name == "Deadhide_CutFreshHideMask" end
+    function p.getOnlineID() return p.id end
     return p
 end
 
@@ -101,6 +115,7 @@ local function newServer(side, sandbox)
     env.syncItemModData = sent("modData")
     env.syncItemFields = sent("fields")
     env.sendClothing = sent("clothing")
+    env.sendEquip = sent("equip")
     env.sendRemoveItemFromContainer = sent("remove")
     env.CharacterStat = { FOOD_SICKNESS = "FOOD_SICKNESS" }
     env.syncVisuals = sent("visuals")
@@ -197,6 +212,23 @@ for _, side in ipairs({ "solo", "server" }) do
     end
 end
 
+-- a piece held in the hands leaves them when it falls apart (0.3.3: it stayed in the player's hands on the server)
+for _, side in ipairs({ "solo", "server" }) do
+    local g = newServer(side)
+    local mask, poncho = item("Deadhide.FreshHideMask"), item("Deadhide.FreshHidePoncho")
+    local axe = item("Base.Axe")
+    local p = player("dora", { mask, poncho, axe })
+    p.primary, p.secondary = axe, mask
+    g.players = { p }
+    tick(g)
+    g.hours = 100 + 60
+    tick(g)
+    check(side .. ": a held piece that falls apart leaves the hands", p.secondary == nil and #p.items == 1, #p.items)
+    check(side .. ": the other hand keeps its item", p.primary == axe)
+    check(side .. ": the hands are sent once, by the server only", count(g, "equip") == (side == "server" and 1 or 0),
+        count(g, "equip"))
+end
+
 -- a piece the server sees late starts its life then
 do
     local g = newServer("solo", { FreshDays = 1 })
@@ -262,6 +294,12 @@ do
     g3.players = { p3 }
     for _ = 1, 10 do minute(g3) end
     check("sickness: option 0 gives none", p3.sick == 0, p3.sick)
+    local gOff = newServer("solo", { Enabled = false })   -- 0.4.0: "the pieces are only clothes"
+    local pOff = player("gail", { item("Deadhide.FreshHideMask") })
+    pOff.worn[pOff.items[1]] = true
+    gOff.players = { pOff }
+    for _ = 1, 10 do minute(gOff) end
+    check("sickness: none with the camouflage switched off", pOff.sick == 0, pOff.sick)
     local g4 = newServer("solo")
     g4.env.SandboxVars.DecayingCorpseHealthImpact = 1
     local p4 = player("ivy", { item("Deadhide.FreshHideMask") })
@@ -330,12 +368,12 @@ end
 
 -- ------------------------------------------------------------------ Mimicry XP for hesitations
 do
-    local g = newServer("server")
+    local g = newServer("server", { SlipXPPerHour = 60 })
     local p = player("dana")
     g.players = { p }
     local function command(n, gap)
         g.ms = g.ms + (gap or 3000)   -- an honest game reports every 3 s (SLIP_FLUSH_MS)
-        for _, f in ipairs(g.handlers.OnClientCommand) do f("Deadhide", "slip", p, { n = n }) end
+        for _, f in ipairs(g.handlers.OnClientCommand) do f("Deadhide", "slip", p, { still = n }) end
     end
     command(3)
     check("slip: 3 hesitations, 6 XP", totalXp(g, p) == 6, totalXp(g, p))
@@ -351,38 +389,243 @@ do
     g.ms = g.ms + 3000
     for _, f in ipairs(g.handlers.OnClientCommand) do f("Deadhide", "slip", p, "junk") end
     g.ms = g.ms + 3000
-    for _, f in ipairs(g.handlers.OnClientCommand) do f("Other", "slip", p, { n = 5 }) end
+    for _, f in ipairs(g.handlers.OnClientCommand) do f("Other", "slip", p, { still = 5 }) end
     check("slip: negative, junk or another module give nothing", totalXp(g, p) == 64, totalXp(g, p))
     g.hours = g.hours + 1
     command(1)
     check("slip: a message 3 s after the last one counts", totalXp(g, p) == 66, totalXp(g, p))
-    command(5, 1500)
-    check("slip: a message 1.5 s after the last one is refused", totalXp(g, p) == 66, totalXp(g, p))
-    for _ = 1, 4 do command(10, 100) end
-    check("slip: still refused 1.9 s after the last accepted one", totalXp(g, p) == 66, totalXp(g, p))
-    command(2, 100)
-    check("slip: 2 s after the last accepted one counts again", totalXp(g, p) == 70, totalXp(g, p))
-    for _ = 1, 30 do command(10, 100) end
-    check("slip: a loop of 30 messages in 3 s counts once", totalXp(g, p) == 90, totalXp(g, p))
+    -- the server stood still for 9 s: the three reports of that time are read in the same frame
+    command(1, 9000)
+    command(1, 0)
+    command(1, 0)
+    check("slip: the reports of a server that stood still all count", totalXp(g, p) == 72, totalXp(g, p))
+    g.ms = g.ms + 20000
+    for _ = 1, 60 do command(1, 50) end
+    check("slip: a loop of 60 messages in 3 s counts six times", totalXp(g, p) == 84, totalXp(g, p))
+    for _ = 1, 40 do command(1, 50) end
+    check("slip: ... then once every 2 s", totalXp(g, p) == 86, totalXp(g, p))
     local q = player("finn")
     g.players = { p, q }
-    for _, f in ipairs(g.handlers.OnClientCommand) do f("Deadhide", "slip", q, { n = 1 }) end
+    for _, f in ipairs(g.handlers.OnClientCommand) do f("Deadhide", "slip", q, { still = 1 }) end
     check("slip: the limit is per player", totalXp(g, q) == 2, totalXp(g, q))
     local g2 = newServer("server", { SlipXP = 0 })
     local p2 = player("eve")
-    for _, f in ipairs(g2.handlers.OnClientCommand) do f("Deadhide", "slip", p2, { n = 5 }) end
+    for _, f in ipairs(g2.handlers.OnClientCommand) do f("Deadhide", "slip", p2, { still = 5 }) end
     check("slip: SlipXP 0 gives nothing", totalXp(g2, p2) == 0, totalXp(g2, p2))
-    -- 0.3.2: a player who left is forgotten at the next minute (the 2 s limit starts again, no player object kept)
+    -- 0.3.2: a player who left is forgotten at the next minute (the limit starts again, no player object kept)
     g.hours = g.hours + 1
-    command(1)
+    for _ = 1, 8 do command(1, 0) end
     local xp = totalXp(g, p)
     g.players = { q }
     minute(g)
     g.players = { p, q }
-    command(1, 500)
+    command(1, 0)
     check("slip: a player who left is forgotten the next minute", totalXp(g, p) == xp + 2, totalXp(g, p) - xp)
-    command(1, 500)
-    check("slip: still limited once back", totalXp(g, p) == xp + 2, totalXp(g, p) - xp)
+    for _ = 1, 10 do command(1, 0) end
+    check("slip: still limited once back", totalXp(g, p) == xp + 10, totalXp(g, p) - xp)
+end
+
+-- 0.4.0: the ledger is not written over a notebook the player wrote in (OnTest sees each item of the recipe)
+do
+    local env = setmetatable({ require = function() return {} end, isServer = function() return true end,
+        Events = { OnTick = { Add = function() end } }, instanceof = function(o, c) return o.class == c end },
+        { __index = _G })
+    local chunk
+    if setfenv then chunk = setfenv(assert(loadfile(LUA .. "shared/Deadhide_Recipes.lua")), env)
+    else chunk = assert(loadfile(LUA .. "shared/Deadhide_Recipes.lua", "t", env)) end
+    local test = chunk().isBlank
+    local function book(empty)
+        return { class = "Literature", canBeWrite = function() return true end, isEmptyPages = function() return empty end }
+    end
+    check("ledger: a blank notebook will do", test(book(true), nil) == true)
+    check("ledger: a notebook with something written is left alone", test(book(false), nil) == false)
+    check("ledger: the pen is not looked at", test({ class = "DrainableComboItem" }, nil) == true)
+    local f = assert(io.open(LUA .. "../scripts/Deadhide_Recipes.txt")); local text = f:read("*a"); f:close()
+    local block = text:match("craftRecipe Deadhide_WriteTannersLedger(.-)outputs")
+    check("ledger: the recipe asks", block and block:find("OnTest = DeadhideRecipe.isBlank,", 1, true) ~= nil)
+end
+
+-- 0.4.0: a book gives short names, and the game looks for them in module Base only. The two station recipes keep their
+-- module and their text: the game cancels a hide that is tanning or drying when its recipe has changed.
+do
+    local f = assert(io.open(LUA .. "../scripts/Deadhide_Recipes.txt")); local text = f:read("*a"); f:close()
+    local where, module = {}, nil
+    for line in text:gmatch("[^\r\n]+") do
+        module = line:match("^module (%w+)") or module
+        local name = line:match("^%s+craftRecipe ([%w_]+)")
+        if name then where[name] = module end
+    end
+    local station = { Deadhide_TanZombieHide = true, Deadhide_DryZombieHide = true }
+    local wrong, n = {}, 0
+    for name, m in pairs(where) do
+        n = n + 1
+        if m ~= (station[name] and "Deadhide" or "Base") then table.insert(wrong, m .. "." .. name) end
+    end
+    check("recipes: made by hand in Base, the two station recipes in Deadhide", n == 7 and #wrong == 0,
+        n .. " " .. table.concat(wrong, " "))
+
+    -- the ledger's "Show Recipes" menu: the game's part lists what it finds in Base, the mod adds the station recipes
+    local function shown(book, taught, dark)
+        local env = setmetatable({ Events = { OnFillWorldObjectContextMenu = { Add = function() end } } }, { __index = _G })
+        env.require = function() return {} end
+        env.Translator = { getRecipeName = function(name) return name end }
+        env.ISEntityUI = { OpenHandcraftWindow = function() end }
+        env.getScriptManager = function()
+            return { getCraftRecipe = function(_, full)
+                local m, name = full:match("^(%w+)%.(.+)$")
+                return where[name] == m and { getIconTexture = function() return "icon" end } or nil
+            end }
+        end
+        local function menu()
+            local m = { options = {}, numOptions = 1 }
+            function m:addOption(name, target, onSelect, ...)
+                local o = { name = name, onSelect = onSelect, args = { ... } }
+                self.options[self.numOptions] = o
+                self.numOptions = self.numOptions + 1
+                return o
+            end
+            return m
+        end
+        local sub, context = menu(), menu()
+        function context:getSubMenu(id) return id == 7 and sub or nil end
+        env.ISInventoryPaneContextMenu = { doRecipeList = function(c, text2, _, recipes, _, more)
+            local option = c:addOption(text2)
+            if dark then return end
+            option.subOption = 7
+            assert(more == "more", "the game's own arguments are passed on")
+            for i = 0, recipes:size() - 1 do
+                if where[recipes:get(i)] == "Base" then sub:addOption(recipes:get(i)) end
+            end
+        end }
+        local path, chunk = LUA .. "client/Deadhide_Menu.lua", nil
+        if setfenv then chunk = setfenv(assert(loadfile(path)), env) else chunk = assert(loadfile(path, "t", env)) end
+        chunk()
+        local recipes = list(taught)
+        function recipes.contains(_, name)
+            for _, x in ipairs(taught) do if x == name then return true end end
+            return false
+        end
+        env.ISInventoryPaneContextMenu.doRecipeList(context, "Show Recipes", item(book), recipes,
+            { isRecipeActuallyKnown = function() return false end }, "more")
+        return sub
+    end
+    local all = {}
+    for name in pairs(where) do table.insert(all, name) end
+    local sub = shown("Deadhide.TannersLedger", all)
+    local last = sub.options[7]
+    check("ledger's menu: the seven recipes", sub.numOptions - 1 == 7, sub.numOptions - 1)
+    check("ledger's menu: a station recipe opens the crafting window on it", last and last.onSelect ~= nil and
+        last.args[4] ~= nil and last.badColor == true and last.iconTexture == "icon")
+    check("ledger's menu: nothing in the dark", shown("Deadhide.TannersLedger", all, true).numOptions == 1)
+    check("another book's menu: left alone", shown("Base.HerbalistMag", all).numOptions - 1 == 5)
+end
+
+-- ------------------------------------------------------------------ 0.4.0: XP by posture, and for a reader
+do
+    local function given(counts, setup, sandbox)
+        local g = newServer("server", sandbox)
+        local p = player("hal")
+        if setup then setup(p) end
+        for _, f in ipairs(g.handlers.OnClientCommand) do f("Deadhide", "slip", p, counts) end
+        return totalXp(g, p)
+    end
+    local function level(n) return function(p) p.level = n end end
+    check("posture: walking like the living, half (1 XP)", given({ walk = 1 }) == 1, given({ walk = 1 }))
+    check("posture: crouched, 2 XP", given({ crouch = 1 }) == 2)
+    check("posture: still, 2 XP", given({ still = 1 }) == 2)
+    check("posture: the walk of the dead, 3 XP", given({ shuffle = 1 }, level(3)) == 3)
+    check("posture: not before it is learned", given({ shuffle = 1 }, level(2)) == 0)
+    check("posture: added up", given({ walk = 2, still = 1, shuffle = 2 }, level(5)) == 10)
+    check("posture: 10 zombies a message in all", given({ walk = 8, still = 8, shuffle = 8 }, level(5)) == 12)
+    check("posture: an unknown one gives nothing", given({ n = 5, fly = 9 }) == 0)
+    check("posture: text or a fraction", given({ still = "2.9" }) == 4, given({ still = "2.9" }))
+    check("cap: 40 XP an hour by default", given({ shuffle = 10 }, level(5), { SlipXP = 5 }) == 40)
+    local function novice(reader) return function(p) p.boost, p.reader = 0, reader end end
+    check("no head start: the same count", given({ still = 1 }, novice(false)) == 2)
+    check("no head start, ledger read: twice", given({ still = 1 }, novice(true)) == 4)
+    check("no head start, ledger read: twice the cap too", given({ still = 10 }, novice(true), { SlipXP = 5 }) == 80)
+    check("a tanner knows the recipes: no bonus", given({ still = 1 }, function(p) p.reader = true end) == 2)
+    check("option 1: no bonus", given({ still = 1 }, novice(true), { ReaderBonus = 1 }) == 2)
+end
+
+-- ------------------------------------------------------------------ 0.4.0: who walks like the dead
+do
+    local g = newServer("server")
+    local a, b = player("ann"), player("ben")
+    a.id, b.id = 4, 7
+    g.players = { a, b }
+    local function command(name, p, args) for _, f in ipairs(g.handlers.OnClientCommand) do f("Deadhide", name, p, args) end end
+    local function last() local m = g.sent[#g.sent]; return m.args end
+    command("gait", a, { on = true, style = "2", speed = 0.9 })
+    local m = last()
+    check("gait: passed on to everyone", m[1] == "Deadhide" and m[2] == "gait" and m[3].id == 4 and m[3].on == true
+        and m[3].style == "2" and m[3].speed == 0.9)
+    command("gait", a, { on = true, style = "evil", speed = 50 })
+    m = last()
+    check("gait: an unknown walk and a wild speed are brought back", m[3].style == "1" and m[3].speed == 1.5, m[3].speed)
+    command("choice", a, { off = true, told = true })
+    check("choice: kept with the player's data", a:getModData().DeadhideNoShuffle == true
+        and a:getModData().DeadhideShuffleTold == true)
+    command("choice", a, { off = "yes", told = true })
+    check("choice: walking like the dead again, junk is no choice", a:getModData().DeadhideNoShuffle == nil)
+    command("gait", a, "junk")
+    check("gait: junk is a walk like the living", last()[3].on == false)
+    command("gait", a, { on = true, style = "1", speed = 1 })
+    local n = #g.sent
+    command("gaits", b, {})
+    check("newcomer: the others forget the id's last walk", g.sent[n + 1].args[2] == "gait"
+        and g.sent[n + 1].args[3].id == 7 and g.sent[n + 1].args[3].on == false)
+    m = last()
+    check("newcomer: told how the others walk", m[1] == b and m[3] == "gaits" and #m[4].list == 1 and m[4].list[1].id == 4)
+    command("gaits", a, {})
+    check("back after a cut: starts again as one who walks like the living", #last()[4].list == 0, #last()[4].list)
+    command("gait", a, { on = true, style = "1", speed = 1 })
+    g.players = { b }
+    minute(g)
+    command("gaits", b, {})
+    check("a player who left is forgotten the next minute", #last()[4].list == 0, #last()[4].list)
+    -- an id given to somebody else within that minute: the one who has it now walks like the living
+    command("gait", a, { on = true, style = "1", speed = 1 })
+    local c = player("cat")
+    b.id = a.id
+    g.players = { b, c }
+    command("gaits", b, {})
+    command("gaits", c, {})
+    check("an id given to a new player at once: not seen walking like the dead", #last()[4].list == 0, #last()[4].list)
+end
+
+-- ------------------------------------------------------------------ the server's messages, in split screen
+do
+    local g = newServer("server")
+    local a, b = player("ann", {}), player("bob", { item("Deadhide.FreshHideMask") })
+    a.id, b.id = 4, 5
+    b.items[1].md[g.Deadhide.MADE_AT] = -100000
+    g.Deadhide.Server.rot(b, g.hours)
+    local message
+    for _, e in ipairs(g.sent) do if e.args[3] == "tell" then message = e.args end end
+    check("message: says whose it is", message and message[1] == b and message[4].id == 5)
+
+    local handler, shown = nil, {}
+    local env = setmetatable({
+        require = function() return g.Deadhide end,
+        Events = { OnServerCommand = { Add = function(f) handler = f end } },
+        getNumActivePlayers = function() return 2 end,
+        getSpecificPlayer = function(i) return ({ [0] = a, b })[i] end,
+        getPlayer = function() return a end,
+        getItemNameFromFullType = function(t) return t end,
+        getText = function(key, arg) return key .. ":" .. tostring(arg) end,
+        HaloTextHelper = { addBadText = function(p, text) table.insert(shown, { p, text }) end },
+    }, { __index = _G })
+    local path = LUA .. "client/Deadhide_Client.lua"
+    local file = assert(io.open(path))
+    local text = file:read("a")
+    file:close()
+    assert(load(text, "@" .. path, "t", env))()
+    handler("Deadhide", "tell", message and message[4] or {})
+    check("message: shown over the second player of a split screen", #shown == 1 and shown[1][1] == b
+        and shown[1][2] == "IGUI_Deadhide_FellApart:Deadhide.FreshHideMask", shown[1] and shown[1][2])
+    handler("Deadhide", "tell", { key = "K", item = "x" })
+    check("message: without an id, over the first player", #shown == 2 and shown[2][1] == a)
 end
 
 -- ------------------------------------------------------------------ corpses
@@ -429,6 +672,7 @@ do
             derive = function(self, name) return setmetatable({ Type = name }, { __index = self }) end,
             new = function(self, character) return setmetatable({ character = character }, { __index = self }) end,
             setActionAnim = function() end, perform = function() end, stop = function() end,
+            getJobDelta = function(self) return self.delta or 0 end,
         }
         local path = LUA .. "shared/TimedActions/Deadhide_SkinAction.lua"
         local chunk = assert(loadfile(path))
@@ -457,6 +701,8 @@ do
         function corpse.isZombie() return true end
         function corpse.getModData() return corpse.md end
         function corpse.getStaticMovingObjectIndex() return corpse.idx end
+        corpse.sent = 0
+        function corpse.transmitModData() corpse.sent = corpse.sent + 1 end
         local a = env.Deadhide_SkinAction:new(ch, corpse, knife)
         return a, corpse, carried, knife
     end
@@ -466,13 +712,32 @@ do
     check("action, player's game: a corpse already skinned is refused before it starts", not a:isValid())
     corpse.md.DeadhideSkinned = nil
     a:start()
+    a.delta = 0.98
     corpse.md.DeadhideSkinned = true   -- the server's complete() marked it, a moment before the end here
     check("action, player's game: once started, the server's mark does not stop it", a:isValid())
+    -- 0.3.3: a mark that comes early is not this action's own (skinned before and moved since, or a faster player)
+    a.delta = 0.1
+    check("action, player's game: a mark that comes early stops it", not a:isValid())
+    a.delta = 0.98
     corpse.idx = -1
     check("action, player's game: a corpse taken away stops it", not a:isValid())
     corpse.idx = 0
     carried[knife] = nil
     check("action, player's game: a blade no longer carried stops it", not a:isValid())
+    do
+        local b, c2 = setup("server")
+        b:serverStart()
+        check("action, server: nothing sent again for a corpse not skinned", c2.sent == 0, c2.sent)
+        c2.md.DeadhideSkinned = true
+        b:serverStart()
+        check("action, server: the mark sent again at the start of an action on a skinned corpse", c2.sent == 1, c2.sent)
+    end
+    do   -- 0.4.0: taken away or burnt at the last moment, after the last isValid()
+        local b, c2 = setup("server")
+        c2.idx = -1
+        check("action, server: a corpse taken away at the last moment gives nothing", b:complete() == false and
+            c2.md.DeadhideSkinned == nil)
+    end
     for _, side in ipairs({ "server", "solo" }) do
         local b, c2 = setup(side)
         b:start()
@@ -480,6 +745,28 @@ do
         c2.md.DeadhideSkinned = true
         check("action, " .. side .. ": the mark still stops it (skinned by another player)", not b:isValid())
     end
+end
+
+-- 0.4.0: single player, split screen: both characters can have the same name ("Bob"); each one falls sick on his own and
+-- has his own XP cap
+do
+    local g = newServer("solo", {})
+    g.players = {}
+    for i = 1, 2 do
+        local mask = item("Deadhide.FreshHideMask")
+        mask.md.DeadhideMadeAt = 100
+        g.players[i] = player("Bob", { mask }, { mask })
+        g.players[i].level = 5
+    end
+    for _ = 1, 300 do
+        for _, p in ipairs(g.players) do p.sick = math.max(0, p.sick - g.Server.GAME_DECAY) end
+        minute(g)
+    end
+    check("two players of one name: both are sick from their fresh pieces", g.players[1].sick > 10 and
+        math.abs(g.players[1].sick - g.players[2].sick) < 0.01, g.players[1].sick .. ", " .. g.players[2].sick)
+    for _, p in ipairs(g.players) do g.Server.slipped(p, { still = 50 }) end
+    check("two players of one name: an XP cap each", totalXp(g, g.players[1]) == 40 and totalXp(g, g.players[2]) == 40,
+        totalXp(g, g.players[1]) .. ", " .. totalXp(g, g.players[2]))
 end
 
 print(string.format("\n%d PASS, %d FAIL", pass, fail))

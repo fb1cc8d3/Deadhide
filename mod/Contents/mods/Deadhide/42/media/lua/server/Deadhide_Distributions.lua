@@ -90,3 +90,5 @@ end
 
 Events.OnPreDistributionMerge.Add(onPreDistributionMerge)
 Events.OnInitGlobalModData.Add(onInitGlobalModData)
+-- 0.4.0 : l'option changée sur un serveur en marche ne comptait qu'au redémarrage suivant : relue toutes les 10 minutes de jeu
+if not isClient() then Events.EveryTenMinutes.Add(onInitGlobalModData) end

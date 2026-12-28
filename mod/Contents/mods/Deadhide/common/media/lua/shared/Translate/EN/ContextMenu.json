@@ -1,3 +1,5 @@
 {
-    "ContextMenu_Deadhide_Skin": "Skin the Corpse"
+    "ContextMenu_Deadhide_Skin": "Skin the Corpse",
+    "ContextMenu_Deadhide_WalkDead": "Walk Like the Dead",
+    "ContextMenu_Deadhide_WalkLiving": "Walk Like the Living"
 }

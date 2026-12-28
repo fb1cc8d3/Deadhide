@@ -1,4 +1,6 @@
 {
     "UI_prof_Deadhide_CorpseTanner": "尸皮匠",
-    "UI_profdesc_Deadhide_CorpseTanner": "懂得剥下僵尸的皮, 用脑鞣鞣制, 再缝成面具和雨披, 混入死者之中."
+    "UI_profdesc_Deadhide_CorpseTanner": "懂得剥下僵尸的皮, 用脑鞣鞣制, 再缝成面具和雨披, 混入死者之中.",
+    "UI_Deadhide_ShuffleKey": "像死者 / 活人一样走路",
+    "UI_Deadhide_ShuffleKey_tooltip": "穿着人皮面具或雨披, 拟态等级 3 起 (服务器选项): 像僵尸一样走路, 或恢复平常的走法. 也可以在所穿皮件的菜单里切换."
 }

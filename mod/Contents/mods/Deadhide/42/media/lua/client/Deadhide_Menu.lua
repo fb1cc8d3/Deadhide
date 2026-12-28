@@ -2,6 +2,7 @@
 -- The game finds the clicked corpse before this event (ISWorldObjectContextMenu.fetchVars.body, IsoObjectPicker); the
 -- option walks the player next to it, puts a butchering blade in hand and queues Deadhide_SkinAction, which the
 -- server checks and completes in multiplayer.
+require "ISUI/ISInventoryPaneContextMenu"
 require "TimedActions/Deadhide_SkinAction"
 local Deadhide = require "Deadhide_Shared"
 
@@ -42,11 +43,11 @@ function Menu.onFill(playerNum, context, worldobjects, test)
     if not player or player:getVehicle() then
         return
     end
-    if test then
-        return Deadhide.canSkin(corpse)
-    end
     if not corpse:isZombie() or corpse:isSkeleton() or corpse:isFakeDead() then
         return
+    end
+    if test then
+        return ISWorldObjectContextMenu.setTest()   -- a controller asks whether there is anything to show
     end
     local option = context:addOption(getText("ContextMenu_Deadhide_Skin"), worldobjects, Menu.onSkin, playerNum,
         corpse)
@@ -64,6 +65,33 @@ function Menu.onFill(playerNum, context, worldobjects, test)
 end
 
 Events.OnFillWorldObjectContextMenu.Add(Menu.onFill)
+
+-- The ledger's "Show Recipes": the game finds the recipes by their short names, in module Base only. The two station
+-- recipes are in module Deadhide (scripts/Deadhide_Recipes.txt says why) and are added at the end of the list.
+local STATION_RECIPES = { "Deadhide_TanZombieHide", "Deadhide_DryZombieHide" }
+
+function Menu.addStationRecipes(context, item, recipes, player)
+    local option = context.options[context.numOptions - 1]
+    local list = option and option.subOption and context:getSubMenu(option.subOption)
+    if not list or item:getFullType() ~= "Deadhide.TannersLedger" then
+        return   -- too dark to read, or another book
+    end
+    for _, name in ipairs(STATION_RECIPES) do
+        local recipe = recipes:contains(name) and getScriptManager():getCraftRecipe("Deadhide." .. name)
+        if recipe then
+            local line = list:addOption(Translator.getRecipeName(name), player, ISEntityUI.OpenHandcraftWindow, nil, "*",
+                false, recipe)
+            line.iconTexture = recipe:getIconTexture()
+            line.badColor = not player:isRecipeActuallyKnown(recipe)
+        end
+    end
+end
+
+local doRecipeList = ISInventoryPaneContextMenu.doRecipeList
+function ISInventoryPaneContextMenu.doRecipeList(context, text, item, recipes, player, ...)
+    doRecipeList(context, text, item, recipes, player, ...)
+    Menu.addStationRecipes(context, item, recipes, player)
+end
 
 Deadhide.Menu = Menu
 return Menu
