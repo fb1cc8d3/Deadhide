@@ -4,10 +4,10 @@
 
 - **Corrigé : sur un serveur, avec une mauvaise connexion, on pouvait voir tituber un joueur qui marchait normalement**, en arrivant
   juste au moment où il changeait de démarche.
-- **Corrigé : la touche K pressée plusieurs fois de suite pouvait faire retenir le mauvais choix** pour la connexion suivante.
+- **Corrigé : la touche 9 pressée plusieurs fois de suite pouvait faire retenir le mauvais choix** pour la connexion suivante.
 - Technique : le jeu ne garde pas l'ordre de ses messages. Chaque démarche envoyée par le serveur a un numéro, et la plus récente
   reste. Le choix du joueur part une seule fois, une demi-seconde après le dernier changement.
-- Essayé en jeu en 42.23.0, en solo, sur serveur dédié et en partie hébergée : trois appuis sur K coup sur coup, un seul choix retenu, le
+- Essayé en jeu en 42.23.0, en solo, sur serveur dédié et en partie hébergée : trois appuis sur la touche 9 coup sur coup, un seul choix retenu, le
   dernier ; une vieille annonce rejouée chez l'autre joueur est ignorée. Aucune erreur Lua du mod.
 
 ## 0.4.3 (28 décembre 2026)
