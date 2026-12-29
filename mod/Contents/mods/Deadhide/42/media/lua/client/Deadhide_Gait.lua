@@ -43,7 +43,8 @@ local WALK_SPEED = 0.8        -- the game's WalkSpeed when nothing slows the pla
 local mine = {}      -- [IsoPlayer] = { on, speed }
 local said = {}      -- [online id] = { on, speed, at }: what this game last told the server; by id and not by player:
                      -- a new character after a death keeps the id, and the others would keep the old one's walk
-local others = {}    -- [online id] = { on, style, speed }
+local others = {}    -- [online id] = { on, style, speed, n }
+local owed = {}      -- [IsoPlayer] = when to send its choice to the server
 local nextRefresh, nextOthers = 0, 0
 local asked = false
 
@@ -185,9 +186,17 @@ local function tell(player, m, now)
     sendClientCommand(player, Deadhide.COMMAND, "gait", { on = m.on, style = Gait.STYLE, speed = m.speed })
 end
 
--- The choice and the message already shown, kept by the server with the player's data.
+-- The choice and the message already shown, kept by the server with the player's data. 0.4.4: sent once, half a second
+-- after the last change: two of them in a row, read the wrong way round, left the first one on the server.
 local function keep(player)
     if isClient() then
+        owed[player] = Deadhide.ms() + SEND_MS
+    end
+end
+
+local function sendChoice(player, now)
+    if owed[player] and now >= owed[player] then
+        owed[player] = nil
         local md = player:getModData()
         sendClientCommand(player, Deadhide.COMMAND, "choice", { off = md[Gait.OFF] == true, told = md[Gait.TOLD] == true })
     end
@@ -229,8 +238,10 @@ end
 -- ---------------------------------------------------------------- the other players (multiplayer)
 function Gait.received(args)
     local id = tonumber(args.id)
-    if id then
-        others[id] = { on = args.on == true, style = tostring(args.style), speed = tonumber(args.speed) or 1 }
+    local n = tonumber(args.n) or 0
+    -- 0.4.4: a list ("gaits") read after a newer "gait" does not bring an old walk back
+    if id and n >= (others[id] and others[id].n or 0) then
+        others[id] = { on = args.on == true, style = tostring(args.style), speed = tonumber(args.speed) or 1, n = n }
     end
 end
 
@@ -264,11 +275,12 @@ local function onTick()
             local p = getSpecificPlayer(i)
             if p and not p:isDead() then
                 Gait.refresh(p, now)
+                sendChoice(p, now)
             end
         end
         for p in pairs(mine) do
             if p:isDead() then
-                mine[p] = nil
+                mine[p], owed[p] = nil, nil
             end
         end
     end

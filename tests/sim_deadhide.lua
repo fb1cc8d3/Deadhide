@@ -1135,11 +1135,22 @@ do
     n, last = count("choice")
     check("the server keeps that the walk was learned", n == 1 and last.told == true and last.off == false, n)
     fire(g, "OnKeyPressed", 10)
+    second()
     n, last = count("choice")
     check("the server keeps the choice to walk like the living", n == 2 and last.off == true and last.told == true, n)
     fire(g, "OnKeyPressed", 10)
+    second()
     n, last = count("choice")
     check("and the choice to walk like the dead", n == 3 and last.off == false, n)
+    -- 0.4.4: the game may deliver two messages the other way round: two presses in a row send the last choice alone
+    fire(g, "OnKeyPressed", 10)
+    fire(g, "OnKeyPressed", 10)
+    fire(g, "OnKeyPressed", 10)
+    second()
+    second()
+    n, last = count("choice")
+    check("three presses in a row: one message, the last choice", n == 4 and last.off == true, n)
+    fire(g, "OnKeyPressed", 10)
     second()
     g.sent = {}
     p.level = 10
@@ -1164,6 +1175,23 @@ do
     fire(g, "OnServerCommand", "Deadhide", "gait", { id = 1, on = true, style = "1", speed = 1 })
     second()
     check("this game's own player is not moved by a message", reborn:getVariableBoolean("DeadhideShuffle") == false)
+end
+
+-- 38e. 0.4.4: the list of the walks read after a newer walk: the newer one stays
+do
+    local g = newGame("client")
+    local p, other = player(0, 0, { worn = {}, level = 5 }), player(5, 0, { worn = {}, isLocal = false })
+    p.id, other.id = 1, 2
+    g.players[1], g.online = p, { p, other }
+    local function second() for _ = 1, 60 do g.time = g.time + 1000 / FPS; fire(g, "OnTick", 0) end end
+    second()
+    fire(g, "OnServerCommand", "Deadhide", "gait", { id = 2, on = false, style = "3", speed = 0.9, n = 8 })
+    fire(g, "OnServerCommand", "Deadhide", "gaits", { list = { { id = 2, on = true, style = "3", speed = 0.9, n = 7 } } })
+    second()
+    check("an old list does not bring an old walk back", not (other.vars and other.vars.DeadhideShuffle))
+    fire(g, "OnServerCommand", "Deadhide", "gait", { id = 2, on = true, style = "3", speed = 0.9, n = 9 })
+    second()
+    check("a newer walk is shown", other.vars ~= nil and other.vars.DeadhideShuffle == true)
 end
 
 -- 38b. already dressed when the game joins: the server forgets its walk when it answers "gaits", so it must hear of it after

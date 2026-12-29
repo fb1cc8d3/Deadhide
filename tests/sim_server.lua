@@ -629,6 +629,21 @@ do
     command("gaits", b, {})
     command("gaits", c, {})
     check("an id given to a new player at once: not seen walking like the dead", #last()[4].list == 0, #last()[4].list)
+    -- 0.4.4: every walk sent has a number that grows, in the list too: the games keep the newest one
+    local top, grows = 0, true
+    for _, one in ipairs(g.sent) do
+        if one.args[2] == "gait" then
+            local number = one.args[3].n
+            grows = grows and number ~= nil and number > top
+            top = number or top
+        end
+    end
+    check("gait: numbers that grow", grows and top > 5, top)
+    g.players = { a, b, c }
+    command("gait", c, { on = true, style = "3", speed = 1 })
+    local told = last()[3].n
+    command("gaits", b, {})
+    check("gaits: the list keeps the numbers", last()[4].list[1].n == told, last()[4].list[1].n)
 end
 
 -- ------------------------------------------------------------------ a fresh piece from an old hide (0.4.2)

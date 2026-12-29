@@ -296,7 +296,8 @@ local function readCounts(args)
 end
 
 -- ---------------------------------------------------------------- the walk of the dead (multiplayer)
-local gaits = {}     -- [username] = { id = online id, on, style, speed }
+local gaits = {}     -- [username] = { id = online id, on, style, speed, n }
+local gaitN = 0      -- 0.4.4: a number that grows with each walk sent: the games keep the newest, whatever the order they come in
 local STYLES = { ["1"] = true, ["2"] = true, ["3"] = true, ["4"] = true, ["5"] = true }
 
 -- Keeps how a player walks and tells the other games.
@@ -307,6 +308,8 @@ function Server.gait(player, args)
     if not isServer() then
         return   -- single player: nobody else to tell
     end
+    gaitN = gaitN + 1
+    g.n = gaitN
     gaits[player:getUsername()] = g
     sendServerCommand(Deadhide.COMMAND, "gait", g)
 end
@@ -339,7 +342,8 @@ function Server.gaitsFor(player)
     for name, g in pairs(gaits) do
         if g.id == player:getOnlineID() then gaits[name] = nil end   -- gone less than a minute ago: told to nobody else
     end
-    sendServerCommand(Deadhide.COMMAND, "gait", { id = player:getOnlineID(), on = false, style = "1", speed = 1 })
+    gaitN = gaitN + 1
+    sendServerCommand(Deadhide.COMMAND, "gait", { id = player:getOnlineID(), on = false, style = "1", speed = 1, n = gaitN })
     local list = {}
     for _, g in pairs(gaits) do
         list[#list + 1] = g
